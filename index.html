@@ -43,13 +43,13 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ================= LOGIN GATE ================= -->
+  <!-- ================= OFFICIAL LOGIN GATE ================= -->
   <div id="authGateScreen" class="fixed inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-emerald-200/30 my-auto">
       <div class="text-center mb-5">
         <div class="w-16 h-16 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center mx-auto mb-3 shadow-lg"><i class="fa-solid fa-book-quran text-3xl"></i></div>
         <h1 class="quran-title text-2xl sm:text-3xl font-bold text-emerald-950">سِجِلُّ مُتَابَعَةِ القُرْآنِ الكَرِيم</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">سجّل الدخول للمزامنة السحابية، أو ادخل بالوضع المحلي</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">تسجيل الدخول الرسمي للمزامنة السحابية</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
@@ -69,27 +69,19 @@
         </div>
         <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
         <button type="submit" id="loginSubmitBtn" class="w-full min-h-[48px] bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
-          <i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>
+          <i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>
         </button>
       </form>
 
-      <div class="flex items-center gap-3 my-4"><div class="h-px bg-slate-200 flex-1"></div><span class="text-[11px] text-slate-400 font-bold">أو</span><div class="h-px bg-slate-200 flex-1"></div></div>
-
-      <button type="button" onclick="enterLocalMode()" class="w-full min-h-[46px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
-        <i class="fa-solid fa-laptop"></i><span>الدخول في الوضع المحلي (بدون سيرفر)</span>
-      </button>
-      <p class="text-[11px] text-slate-500 mt-2 text-center leading-relaxed">يُحفظ كل شيء في هذا المتصفح فقط. يمكنك أخذ نسخة احتياطية في أي وقت.</p>
-
-      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-halved"></i><span>المفاتيح محفوظة في الخادم</span></span>
-        <button type="button" onclick="openSupabaseCfgModal()" class="text-[11px] font-bold text-slate-600 hover:text-emerald-800 underline">إعدادات الربط المباشر بـ Supabase</button>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-halved"></i><span>الاتصال والمفاتيح مُدارة عبر الخادم الرسمي</span></span>
       </div>
     </div>
   </div>
 
   <!-- Storage warning -->
   <div id="storageWarningBanner" class="hidden bg-amber-500 text-emerald-950 px-3 py-2 text-xs sm:text-sm font-bold items-center justify-between gap-2 no-print">
-    <div class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-base"></i><span>تنبيه: التخزين المحلي غير متاح في هذه البيئة وقد تضيع البيانات عند الإغلاق. احفظ نسخة احتياطية باستمرار.</span></div>
+    <div class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-base"></i><span>تنبيه: التخزين المؤقت في المتصفح غير متاح، يُنصح بأخذ نسخة احتياطية دورياً.</span></div>
     <button onclick="openBackupModal()" class="shrink-0 bg-emerald-950 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-900">نسخ البيانات الآن</button>
   </div>
 
@@ -109,7 +101,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="syncBadge" onclick="retrySync()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة الحفظ"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
+        <button id="syncBadge" onclick="retrySync()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة المزامنة"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
         <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span>جداول الطلاب</span></button>
         <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
         <button onclick="window.print()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span class="hidden sm:inline">طباعة</span></button>
@@ -388,28 +380,6 @@
     </div>
   </div>
 
-  <!-- Modal: Supabase direct config -->
-  <div id="supabaseCfgModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-[60] p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <h3 class="font-bold text-lg text-slate-800">الربط المباشر بـ Supabase</h3>
-        <button onclick="closeModal('supabaseCfgModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed mb-3">للمعاينة المحلية أو خارج Vercel فقط. يُحفظ في هذا المتصفح. استخدم مفتاح <strong>anon</strong> فقط، ولا تُدخل مفتاح service_role هنا أبداً.</p>
-      <div class="space-y-3">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_URL</label><input type="url" id="cfgSbUrl" dir="ltr" placeholder="https://xxxx.supabase.co" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_ANON_KEY</label><input type="password" id="cfgSbKey" dir="ltr" placeholder="eyJ..." class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
-      </div>
-      <div class="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
-        <button onclick="clearSupabaseCfg()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">مسح الإعدادات</button>
-        <div class="flex gap-2">
-          <button onclick="closeModal('supabaseCfgModal')" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
-          <button onclick="saveSupabaseCfg()" class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">حفظ</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal: backup -->
   <div id="backupModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
@@ -417,7 +387,7 @@
         <h3 class="font-bold text-lg text-slate-800">النسخ الاحتياطي ونقل البيانات</h3>
         <button onclick="closeModal('backupModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <p class="text-xs text-slate-600 mb-3 leading-relaxed">يمكنك أخذ نسخة احتياطية كنص أو ملف JSON في أي وقت، حتى مع المزامنة السحابية.</p>
+      <p class="text-xs text-slate-600 mb-3 leading-relaxed">يمكنك أخذ نسخة احتياطية كنص أو ملف JSON في أي وقت، مع استمرار المزامنة السحابية.</p>
       <div class="space-y-3">
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -510,103 +480,48 @@
     }
 
     // =========================================================================
-    // 3. STATE, STORAGE, AUTH MODES (cloud via Vercel / direct Supabase / local)
+    // 3. STATE, STORAGE & OFFICIAL CLOUD AUTH
     // =========================================================================
     const API_ENDPOINT = "/api/quran";
-    const SB_CFG_KEY = "quranTrackerSupabaseCfg_v1";
-    const SB_SESSION_KEY = "quranTrackerSimpleSession_v1";
-    const STORAGE_PREFIX = "quranTrackerState_v1";
+    const SB_SESSION_KEY = "quranTrackerOfficialSession_v1";
+    const STORAGE_PREFIX = "quranTrackerCloudCache_v1";
     const IDB_NAME = "QuranTrackerDB";
     const IDB_STORE = "appStore";
 
-    let mode = null;                 // "cloud" | "local" | null
-    let activeAccountCreds = null;   // {username,token} in cloud mode
+    let activeAccountCreds = null;   // { username, token }
     let cloudSyncTimer = null;
     let syncSeq = 0;
     let appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
     let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", view: "students", editingStudentId: null };
     let storageHealthy = false;
 
-    function storageKey() { return STORAGE_PREFIX + ":" + (mode === "cloud" && activeAccountCreds ? activeAccountCreds.username : "local"); }
+    function storageKey() {
+      return STORAGE_PREFIX + ":" + (activeAccountCreds ? activeAccountCreds.username : "guest");
+    }
 
-    // ---- Sync status badge ----
     function setSyncStatus(state) {
       const b = document.getElementById("syncBadge"), t = document.getElementById("syncBadgeText"), i = b.querySelector("i");
       const map = {
-        local:  ["fa-solid fa-laptop", "محفوظ محلياً", "bg-emerald-800 text-emerald-100"],
         saving: ["fa-solid fa-spinner fa-spin", "جاري الحفظ...", "bg-amber-500 text-emerald-950"],
-        saved:  ["fa-solid fa-cloud-arrow-up", "تم الحفظ في السحابة", "bg-emerald-700 text-white"],
+        saved:  ["fa-solid fa-cloud-arrow-up", "متصل بالسحابة", "bg-emerald-700 text-white"],
         error:  ["fa-solid fa-triangle-exclamation", "فشلت المزامنة — اضغط للإعادة", "bg-rose-600 text-white"]
       };
-      const m = map[state] || map.local;
+      const m = map[state] || map.saved;
       i.className = m[0]; t.textContent = m[1];
       b.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold " + m[2];
     }
 
-    // ---- Direct Supabase config (preview only) ----
-    function getDirectSupabaseCfg() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null");
-        if (saved && saved.url && saved.key) return saved;
-      } catch (e) {}
-      return null;
-    }
-    function openSupabaseCfgModal() {
-      const c = getDirectSupabaseCfg() || {};
-      document.getElementById("cfgSbUrl").value = c.url || "";
-      document.getElementById("cfgSbKey").value = c.key || "";
-      openModal("supabaseCfgModal");
-    }
-    function saveSupabaseCfg() {
-      const url = document.getElementById("cfgSbUrl").value.trim();
-      const key = document.getElementById("cfgSbKey").value.trim();
-      if (!/^https?:\/\//.test(url) || !key) { showToast("أدخل رابطاً صحيحاً ومفتاح anon", true); return; }
-      try { localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key })); }
-      catch (e) { showToast("تعذر الحفظ: التخزين المحلي غير متاح", true); return; }
-      closeModal("supabaseCfgModal"); showToast("تم حفظ إعدادات الربط المباشر");
-    }
-    function clearSupabaseCfg() {
-      try { localStorage.removeItem(SB_CFG_KEY); } catch (e) {}
-      document.getElementById("cfgSbUrl").value = ""; document.getElementById("cfgSbKey").value = "";
-      showToast("تم مسح الإعدادات");
-    }
-
     function apiError(msg, status) { const e = new Error(msg); e.status = status; return e; }
+
     async function callQuranApi(payload) {
-      // 1) Vercel serverless endpoint
-      if (window.location.protocol.startsWith("http")) {
-        try {
-          const res = await fetch(API_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          if (res.status !== 404 && res.status !== 405) {
-            const json = await res.json().catch(() => ({}));
-            if (!res.ok) { const er = apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status); er.fromServer = true; throw er; }
-            return json;
-          }
-        } catch (err) {
-          if (err.fromServer) throw err;   // real server answer (wrong password, expired session...)
-        }                                  // network/404 → try the direct fallback
-      }
-      // 2) Direct Supabase RPC fallback (works only if the functions are granted to anon)
-      const cfg = getDirectSupabaseCfg();
-      if (!cfg) throw apiError("الخادم /api/quran غير متاح هنا. استخدم الوضع المحلي، أو أدخل إعدادات Supabase المباشرة.", 0);
-      const names = { login: "login_quran_account", resume: "resume_quran_session", save: "save_quran_account", logout: "logout_quran_account" };
-      const body = payload.action === "login" ? { p_username: payload.username, p_password: payload.password }
-        : payload.action === "save" ? { p_username: payload.username, p_token: payload.token, p_data: payload.data }
-        : { p_username: payload.username, p_token: payload.token };
-      const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/rest/v1/rpc/${names[payload.action]}`, {
+      const res = await fetch(API_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": `Bearer ${cfg.key}` },
-        body: JSON.stringify(body)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) throw apiError((json && json.message) || "تعذر الاتصال بقاعدة البيانات (تأكد من صلاحيات الدوال)", res.status);
-      if (payload.action === "login") {
-        if (!json || !json.ok) throw apiError(json && json.locked ? "الحساب مقفل مؤقتاً، حاول بعد 15 دقيقة" : "اسم المستخدم أو كلمة المرور غير صحيحة", 401);
-        return { token: json.token, data: json.data };
-      }
-      if (payload.action === "resume") { if (json === null) throw apiError("انتهت الجلسة", 401); return { data: json }; }
-      if (payload.action === "save") { if (json !== true) throw apiError("انتهت الجلسة، سجّل الدخول من جديد", 401); return { ok: true }; }
-      return { ok: true };
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status);
+      return json;
     }
 
     async function handleLogin(ev) {
@@ -620,8 +535,7 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحقق...</span>`;
       try {
         const { token, data } = await callQuranApi({ action: "login", username, password });
-        mode = "cloud";
-        activeAccountCreds = { username, token };   // لا تُحفظ كلمة المرور أبداً
+        activeAccountCreds = { username, token };
         try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}
         await onAuthenticated(data);
       } catch (err) {
@@ -629,22 +543,16 @@
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>`;
       }
-    }
-
-    async function enterLocalMode() {
-      mode = "local"; activeAccountCreds = null;
-      try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ local: true })); } catch (e) {}
-      await onAuthenticated(null);
     }
 
     function handleLogout() {
       clearTimeout(cloudSyncTimer);
-      if (mode === "cloud" && activeAccountCreds) {
+      if (activeAccountCreds) {
         callQuranApi({ action: "logout", username: activeAccountCreds.username, token: activeAccountCreds.token }).catch(() => {});
       }
-      mode = null; activeAccountCreds = null;
+      activeAccountCreds = null;
       try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
       appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
       ui.activeStudentId = null;
@@ -654,7 +562,7 @@
     }
 
     function scheduleCloudSync() {
-      if (mode !== "cloud" || !activeAccountCreds) { setSyncStatus("local"); return; }
+      if (!activeAccountCreds) return;
       clearTimeout(cloudSyncTimer);
       setSyncStatus("saving");
       const mySeq = ++syncSeq;
@@ -667,37 +575,37 @@
           if (e.status === 401) {
             persistLocal();
             handleLogout();
-            showToast("انتهت الجلسة. سجّل الدخول من جديد (بياناتك محفوظة محلياً)", true);
+            showToast("انتهت الجلسة. سجّل الدخول من جديد", true);
             return;
           }
-          setSyncStatus("error"); showToast("فشلت المزامنة السحابية — بياناتك محفوظة محلياً", true);
+          setSyncStatus("error");
+          showToast("فشلت المزامنة السحابية — تم حفظ نسخة مؤقتة محلياً", true);
         }
       }, 700);
     }
-    function retrySync() { if (mode === "cloud") scheduleCloudSync(); }
+
+    function retrySync() { if (activeAccountCreds) scheduleCloudSync(); }
 
     async function onAuthenticated(cloudData) {
       document.getElementById("authGateScreen").classList.add("hidden");
       document.getElementById("storageWarningBanner").classList.add("hidden");
       document.getElementById("storageWarningBanner").classList.remove("flex");
 
-      if (mode === "cloud" && cloudData && Array.isArray(cloudData.students) && cloudData.students.length) {
+      if (cloudData && Array.isArray(cloudData.students) && cloudData.students.length) {
         appState = { settings: cloudData.settings || appState.settings, students: cloudData.students };
         persistLocal();
         setSyncStatus("saved");
       } else {
-        // Local mode, or brand-new cloud account → load local copy for this account (or seed)
         await loadState();
-        if (mode === "cloud") scheduleCloudSync(); else setSyncStatus("local");
+        scheduleCloudSync();
       }
       ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
       ui.activePlanIndex = 0;
       renderAll();
       switchMainView("students");
-      showToast(mode === "cloud" ? "أهلاً بك! تم تحميل السجلات" : "تم الدخول في الوضع المحلي");
+      showToast("تم تسجيل الدخول بنجاح");
     }
 
-    // ---- IndexedDB + localStorage + window.name ----
     function openIDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error("no-idb"));
@@ -734,7 +642,7 @@
       try { window.name = "QT_DATA:" + storageKey() + "|" + serialized; } catch (e) {}
       try { localStorage.setItem(storageKey(), serialized); storageHealthy = true; } catch (e) {}
       writeIDB(serialized).then(ok => {
-        if (!ok && !storageHealthy && mode !== "cloud") {
+        if (!ok && !storageHealthy) {
           const b = document.getElementById("storageWarningBanner");
           b.classList.remove("hidden"); b.classList.add("flex");
         }
@@ -1256,23 +1164,24 @@
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "backupModal", "supabaseCfgModal"].forEach(closeModal);
+        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "backupModal"].forEach(closeModal);
         toggleMobileStudentDrawer(false);
       }
     });
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("quickLogDateFilter").value = todayStr();
-      setSyncStatus("local");
+      setSyncStatus("saved");
       try {
         const sess = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
-        if (sess && sess.local) {
-          await enterLocalMode();
-        } else if (sess && sess.username && sess.token) {
+        if (sess && sess.username && sess.token) {
           const { data } = await callQuranApi({ action: "resume", username: sess.username, token: sess.token });
-          mode = "cloud"; activeAccountCreds = { username: sess.username, token: sess.token };
+          activeAccountCreds = { username: sess.username, token: sess.token };
           await onAuthenticated(data);
         }
-      } catch (e) { mode = null; activeAccountCreds = null; }
+      } catch (e) {
+        activeAccountCreds = null;
+        try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (err) {}
+      }
     });
   </script>
 </body>
