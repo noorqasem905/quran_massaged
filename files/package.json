@@ -1,0 +1,10 @@
+{
+  "name": "quran-tracker",
+  "version": "1.1.0",
+  "private": true,
+  "description": "سجل متابعة حفظ وتسميع القرآن الكريم",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
