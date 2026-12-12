@@ -25,6 +25,13 @@
       input, select, textarea { font-size: 16px !important; }
       body { padding-bottom: 76px; }
     }
+    .student-only { display: none; }
+    .student-mode .teacher-only { display: none !important; }
+    .student-mode .student-only { display: flex; }
+    .student-mode #studentSidebar { display: none !important; }
+    .student-mode #studentSection { grid-column: 1 / -1 !important; }
+    .ro input:disabled, .ro select:disabled { opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; cursor: default; }
+    .ro button:disabled { opacity: .85; cursor: default; }
     .drawer-transition { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
     @media print {
       body { background: white !important; color: black !important; font-size: 11pt; padding-bottom: 0 !important; }
@@ -43,20 +50,20 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ================= OFFICIAL LOGIN GATE ================= -->
+  <!-- ================= LOGIN GATE ================= -->
   <div id="authGateScreen" class="fixed inset-0 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-emerald-200/30 my-auto">
       <div class="text-center mb-5">
         <div class="w-16 h-16 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center mx-auto mb-3 shadow-lg"><i class="fa-solid fa-book-quran text-3xl"></i></div>
         <h1 class="quran-title text-2xl sm:text-3xl font-bold text-emerald-950">سِجِلُّ مُتَابَعَةِ القُرْآنِ الكَرِيم</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">تسجيل الدخول الرسمي للمزامنة السحابية</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">سجّل الدخول للمزامنة السحابية، أو ادخل بالوضع المحلي</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم / المعرف</label>
           <div class="relative">
-            <input type="text" id="loginUsernameInput" value="admin" required dir="ltr" autocomplete="username" class="w-full min-h-[46px] border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-base focus:outline-none focus:border-emerald-600">
+            <input type="text" id="loginUsernameInput" required dir="ltr" autocomplete="username" placeholder="اسم المستخدم" class="w-full min-h-[46px] border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-base focus:outline-none focus:border-emerald-600">
             <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-3.5"></i>
           </div>
         </div>
@@ -69,19 +76,27 @@
         </div>
         <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
         <button type="submit" id="loginSubmitBtn" class="w-full min-h-[48px] bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
-          <i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>
+          <i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>
         </button>
       </form>
 
-      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-halved"></i><span>الاتصال والمفاتيح مُدارة عبر الخادم الرسمي</span></span>
+      <div class="flex items-center gap-3 my-4"><div class="h-px bg-slate-200 flex-1"></div><span class="text-[11px] text-slate-400 font-bold">أو</span><div class="h-px bg-slate-200 flex-1"></div></div>
+
+      <button type="button" onclick="enterLocalMode()" class="w-full min-h-[46px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
+        <i class="fa-solid fa-laptop"></i><span>الدخول في الوضع المحلي (بدون سيرفر)</span>
+      </button>
+      <p class="text-[11px] text-slate-500 mt-2 text-center leading-relaxed">يُحفظ كل شيء في هذا المتصفح فقط. يمكنك أخذ نسخة احتياطية في أي وقت.</p>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-halved"></i><span>المفاتيح محفوظة في الخادم</span></span>
+        <button type="button" onclick="openSupabaseCfgModal()" class="text-[11px] font-bold text-slate-600 hover:text-emerald-800 underline">إعدادات الربط المباشر بـ Supabase</button>
       </div>
     </div>
   </div>
 
   <!-- Storage warning -->
   <div id="storageWarningBanner" class="hidden bg-amber-500 text-emerald-950 px-3 py-2 text-xs sm:text-sm font-bold items-center justify-between gap-2 no-print">
-    <div class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-base"></i><span>تنبيه: التخزين المؤقت في المتصفح غير متاح، يُنصح بأخذ نسخة احتياطية دورياً.</span></div>
+    <div class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-base"></i><span>تنبيه: التخزين المحلي غير متاح في هذه البيئة وقد تضيع البيانات عند الإغلاق. احفظ نسخة احتياطية باستمرار.</span></div>
     <button onclick="openBackupModal()" class="shrink-0 bg-emerald-950 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-900">نسخ البيانات الآن</button>
   </div>
 
@@ -89,27 +104,29 @@
   <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="toggleMobileStudentDrawer(true)" class="lg:hidden w-11 h-11 shrink-0 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/50 flex items-center justify-center text-white active:scale-95 transition" title="قائمة طلاب الحلقة"><i class="fa-solid fa-users text-lg"></i></button>
+        <button onclick="toggleMobileStudentDrawer(true)" class="teacher-only lg:hidden w-11 h-11 shrink-0 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/50 flex items-center justify-center text-white active:scale-95 transition" title="قائمة طلاب الحلقة"><i class="fa-solid fa-users text-lg"></i></button>
         <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl bg-emerald-700/80 border border-emerald-500/40 items-center justify-center text-amber-300 shadow-inner"><i class="fa-solid fa-book-quran text-xl"></i></div>
         <div class="min-w-0">
           <h1 class="quran-title text-lg sm:text-2xl font-bold tracking-wide text-white leading-tight truncate">سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ القُرْآنِ الكَرِيم</h1>
           <p class="text-[11px] sm:text-xs text-emerald-200 flex items-center gap-1.5 truncate">
             <span class="truncate">الحلقة: <strong id="headerCircleName" class="text-amber-200">حلقة أهل القرآن</strong></span><span>•</span>
             <span class="truncate">المُسمّع: <strong id="headerTeacherName" class="text-amber-200">أ. محمد</strong></span>
-            <button onclick="openSettingsModal()" class="text-emerald-300 hover:text-white underline mr-1 text-[11px] shrink-0 py-1">(تعديل)</button>
+            <button onclick="openSettingsModal()" class="teacher-only text-emerald-300 hover:text-white underline mr-1 text-[11px] shrink-0 py-1">(تعديل)</button>
           </p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="syncBadge" onclick="retrySync()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة المزامنة"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
-        <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span>جداول الطلاب</span></button>
+        <button id="syncBadge" onclick="retrySync()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة الحفظ"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
+        <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span id="lblViewStudents">جداول الطلاب</span></button>
         <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
+        <button id="btnViewLeaderboard" onclick="switchMainView('leaderboard')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-trophy"></i><span>لوحة التميز</span></button>
+        <button onclick="refreshStudentData()" class="student-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition items-center justify-center gap-1.5 active:scale-95" title="تحديث البيانات"><i class="fa-solid fa-rotate"></i><span class="hidden sm:inline">تحديث</span></button>
         <button onclick="window.print()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span class="hidden sm:inline">طباعة</span></button>
-        <button onclick="openBackupModal()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="hidden xl:inline">نسخ احتياطي</span></button>
+        <button onclick="openBackupModal()" class="teacher-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="hidden xl:inline">نسخ احتياطي</span></button>
         <button onclick="handleLogout()" id="btnLogout" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-rose-700 hover:bg-rose-600 text-white transition flex items-center justify-center gap-1.5 active:scale-95" title="خروج"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden xl:inline">خروج</span></button>
       </div>
     </div>
-    <div id="mobileStudentChips" class="lg:hidden flex items-center gap-2 overflow-x-auto px-3 pb-2.5 pt-0.5 border-t border-emerald-800/70"></div>
+    <div id="mobileStudentChips" class="teacher-only lg:hidden flex items-center gap-2 overflow-x-auto px-3 pb-2.5 pt-0.5 border-t border-emerald-800/70"></div>
   </header>
 
   <!-- Mobile drawer -->
@@ -133,7 +150,7 @@
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
     <div id="viewStudents" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <aside class="hidden lg:flex lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/80 flex-col overflow-hidden sticky top-20 no-print">
+      <aside id="studentSidebar" class="hidden lg:flex lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/80 flex-col overflow-hidden sticky top-20 no-print">
         <div class="p-4 bg-emerald-950 text-white flex items-center justify-between">
           <div class="flex items-center gap-2 font-bold text-sm"><i class="fa-solid fa-users text-amber-300"></i><span>طلاب الحلقة</span></div>
           <span id="studentCount" class="bg-emerald-800 text-amber-200 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
@@ -148,12 +165,12 @@
         <div id="studentListContainer" class="max-h-[calc(100vh-260px)] overflow-y-auto divide-y divide-slate-100"></div>
       </aside>
 
-      <section class="lg:col-span-9 min-w-0">
+      <section id="studentSection" class="lg:col-span-9 min-w-0">
         <div id="emptyStudentState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
           <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-2xl"><i class="fa-solid fa-user-graduate"></i></div>
           <h2 class="font-bold text-lg text-slate-800 mb-1">لا يوجد طلاب في السجل بعد</h2>
           <p class="text-sm text-slate-500 mb-4">ابدأ بإضافة أول طالب وسيتم إنشاء جدول حفظه تلقائياً.</p>
-          <button onclick="openAddStudentModal()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold inline-flex items-center gap-2"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
+          <button onclick="openAddStudentModal()" class="teacher-only px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold inline-flex items-center gap-2"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
         </div>
 
         <div id="studentWorkspace" class="space-y-4 print-container">
@@ -162,18 +179,19 @@
               <div>
                 <h2 id="activePlanTitle" class="quran-title text-xl sm:text-2xl font-bold text-emerald-950">سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ جُزْءِ عمّ</h2>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600 mt-1.5">
-                  <span>اسم الطالب: <strong id="dispStudentName" class="text-emerald-900 text-sm sm:text-base">—</strong></span>
+                  <span>اسم الطالب: <strong id="dispStudentName" class="text-emerald-900 text-sm sm:text-base">—</strong> <span id="dispAssistantBadge"></span></span>
                   <span>الحلقة: <strong id="dispStudentCircle" class="text-slate-800">—</strong></span>
                   <span>تاريخ البدء: <strong id="dispPlanStartDate" class="text-slate-800">—</strong></span>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 no-print">
-                <button onclick="openAddJuzModal()" class="min-h-[40px] px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5"><i class="fa-solid fa-plus"></i><span>إضافة جزء وتقسيمه تلقائياً</span></button>
-                <button onclick="openEditStudentModal()" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="تعديل بيانات الطالب"><i class="fa-solid fa-pen"></i><span class="hidden sm:inline">تعديل</span></button>
-                <button onclick="deleteCurrentStudent()" class="min-h-[40px] px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="حذف الطالب"><i class="fa-solid fa-trash"></i></button>
+                <button onclick="openAddJuzModal()" class="teacher-only min-h-[40px] px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5"><i class="fa-solid fa-plus"></i><span>إضافة جزء وتقسيمه تلقائياً</span></button>
+                <button onclick="openStudentAccountModal()" class="teacher-only min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="حساب دخول الطالب"><i class="fa-solid fa-key"></i><span class="hidden sm:inline">حساب دخول</span></button>
+                <button onclick="openEditStudentModal()" class="teacher-only min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="تعديل بيانات الطالب"><i class="fa-solid fa-pen"></i><span class="hidden sm:inline">تعديل</span></button>
+                <button onclick="deleteCurrentStudent()" class="teacher-only min-h-[40px] px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-1.5" title="حذف الطالب"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3.5 no-print">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 pt-3.5 no-print">
               <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
                 <div class="text-[11px] text-slate-500 font-bold">نسبة الإنجاز</div>
                 <div class="flex items-baseline justify-between mt-0.5"><span id="statCompletionPct" class="text-lg sm:text-xl font-extrabold text-emerald-700">0%</span><span id="statCompletedCount" class="text-xs font-bold text-slate-500">0 / 0</span></div>
@@ -182,8 +200,58 @@
               <div class="bg-white rounded-xl p-2.5 border border-slate-200/80"><div class="text-[11px] text-slate-500 font-bold">نظام التقسيم</div><div id="statSplitMode" class="text-xs sm:text-sm font-bold text-slate-800 mt-1.5 truncate">—</div></div>
               <div class="bg-white rounded-xl p-2.5 border border-slate-200/80"><div class="text-[11px] text-rose-600 font-bold">أخطاء الحفظ</div><div id="statMemErrors" class="text-lg sm:text-xl font-extrabold text-rose-700 mt-0.5">0</div></div>
               <div class="bg-white rounded-xl p-2.5 border border-slate-200/80"><div class="text-[11px] text-amber-600 font-bold">أخطاء التجويد</div><div id="statTajErrors" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-0.5">0</div></div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80"><div class="text-[11px] text-sky-700 font-bold">رصيد النقاط ⭐</div><div id="statPoints" class="text-lg sm:text-xl font-extrabold text-sky-700 mt-0.5">0</div></div>
             </div>
           </div>
+
+          <div id="pointsCard" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800"><i class="fa-solid fa-star text-amber-500"></i><span>النقاط والحوافز</span><span id="pointsAssistantBadge"></span></div>
+              <div class="teacher-only flex flex-wrap items-center gap-1.5">
+                <button onclick="quickPoints(1)" class="min-h-[36px] px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">+1</button>
+                <button onclick="quickPoints(5)" class="min-h-[36px] px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">+5</button>
+                <button onclick="quickPoints(10)" class="min-h-[36px] px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">+10</button>
+                <button onclick="quickPoints(-1)" class="min-h-[36px] px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">−1</button>
+                <button onclick="quickPoints(-2)" class="min-h-[36px] px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">−2</button>
+                <button onclick="quickPoints(-5)" class="min-h-[36px] px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">−5</button>
+              </div>
+            </div>
+            <div class="teacher-only mt-2.5 flex flex-wrap gap-2">
+              <input type="number" id="pointsCustomValue" placeholder="قيمة (مثال 3 أو -2)" class="w-40 min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm">
+              <input type="text" id="pointsCustomNote" placeholder="السبب (اختياري)" class="min-w-0 flex-1 min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm">
+              <button onclick="applyCustomPoints()" class="min-h-[40px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">تطبيق</button>
+            </div>
+            <div id="pointsLogList" class="mt-2.5 text-xs text-slate-600 space-y-1"></div>
+            <button id="btnTogglePointsLog" onclick="togglePointsLog()" class="mt-2 text-xs font-bold text-sky-700 hover:underline"></button>
+          </div>
+
+          <div id="badgesCard" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800"><span>🔥</span><span>الحماس والشارات</span></div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-800 text-sm font-extrabold">🔥 <span id="statStreak">0</span></span>
+                <span class="teacher-only inline-flex items-center gap-1.5">
+                  <button onclick="adjustStreak(1)" class="min-h-[36px] px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">+1</button>
+                  <button onclick="adjustStreak(-1)" class="min-h-[36px] px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">−1</button>
+                  <button onclick="adjustStreak(0)" class="min-h-[36px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">0</button>
+                </span>
+              </div>
+            </div>
+            <div id="badgesEarned" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+            <div class="teacher-only mt-3 pt-3 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">اضغط على الشارة لمنحها أو سحبها</div>
+              <div id="badgesToggles" class="flex flex-wrap gap-1.5"></div>
+              <div class="mt-2.5 flex flex-wrap gap-2">
+                <input type="text" id="cbName" maxlength="30" placeholder="اسم شارة مخصصة" class="min-w-0 flex-1 min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm">
+                <input type="text" id="cbIcon" maxlength="4" placeholder="🏅" class="w-16 min-h-[40px] border border-slate-300 rounded-xl px-2 text-center text-lg">
+                <select id="cbColor" class="min-h-[40px] border border-slate-300 rounded-xl px-2 text-sm bg-white">
+                  <option value="amber">ذهبي</option><option value="emerald">أخضر</option><option value="sky">أزرق</option><option value="rose">وردي</option><option value="violet">بنفسجي</option><option value="orange">برتقالي</option>
+                </select>
+                <button onclick="addCustomBadge()" class="min-h-[40px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">إضافة ومنح</button>
+              </div>
+            </div>
+          </div>
+
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 no-print">
             <div id="studentJuzTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
@@ -191,8 +259,8 @@
               <button id="filterAll" onclick="setRowFilter('all')" class="flex-1 sm:flex-none min-h-[36px] px-3.5 py-1.5 rounded-xl font-bold bg-emerald-800 text-white">الكل</button>
               <button id="filterPending" onclick="setRowFilter('pending')" class="flex-1 sm:flex-none min-h-[36px] px-3.5 py-1.5 rounded-xl font-bold bg-white border border-slate-200 text-slate-600">المتبقي</button>
               <button id="filterCompleted" onclick="setRowFilter('completed')" class="flex-1 sm:flex-none min-h-[36px] px-3.5 py-1.5 rounded-xl font-bold bg-white border border-slate-200 text-slate-600">المنجز</button>
-              <button onclick="openAddCustomRowModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 flex items-center gap-1" title="إضافة سطر مراجعة"><i class="fa-solid fa-plus"></i><span class="hidden md:inline">مقطع</span></button>
-              <button onclick="deleteCurrentPlan()" class="min-h-[36px] px-2.5 py-1.5 rounded-xl font-bold bg-white hover:bg-rose-50 border border-slate-200 text-rose-600" title="حذف جدول هذا الجزء"><i class="fa-solid fa-trash-can"></i></button>
+              <button onclick="openAddCustomRowModal()" class="teacher-only min-h-[36px] px-3 py-1.5 rounded-xl font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 flex items-center gap-1" title="إضافة سطر مراجعة"><i class="fa-solid fa-plus"></i><span class="hidden md:inline">مقطع</span></button>
+              <button onclick="deleteCurrentPlan()" class="teacher-only min-h-[36px] px-2.5 py-1.5 rounded-xl font-bold bg-white hover:bg-rose-50 border border-slate-200 text-rose-600" title="حذف جدول هذا الجزء"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           </div>
 
@@ -279,14 +347,29 @@
       </div>
       <div id="mobileQuickLogCards" class="md:hidden mobile-cards-view space-y-2.5"></div>
     </div>
+
+    <!-- LEADERBOARD -->
+    <div id="viewLeaderboard" class="hidden space-y-4 print-container">
+      <div class="bg-paper rounded-2xl border-2 border-emerald-900/20 p-4 sm:p-5 shadow-sm">
+        <h2 class="quran-title text-xl sm:text-2xl font-bold text-emerald-950">لَوْحَةُ التَّمَيُّزِ وَالتَّصْنِيفِ 🏆</h2>
+        <p id="lbDesc" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+        <div class="mt-3 flex flex-wrap items-center gap-1.5">
+          <span id="lbPeriodChips" class="flex flex-wrap gap-1.5"></span>
+          <button onclick="openLbSettings()" class="teacher-only mr-auto min-h-[36px] px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold"><i class="fa-solid fa-sliders"></i> إعدادات الترتيب</button>
+        </div>
+      </div>
+      <div id="leaderboardPodium" class="flex items-end justify-center gap-2 sm:gap-4"></div>
+      <div id="leaderboardList" class="space-y-2"></div>
+    </div>
   </main>
 
   <!-- Mobile bottom nav -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 h-[68px] bg-white border-t border-slate-200 grid grid-cols-4 z-30 shadow-lg no-print">
-    <button onclick="toggleMobileStudentDrawer(true)" class="flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-bold">الطلاب</span></button>
-    <button id="bottomNavStudentPlan" onclick="switchMainView('students')" class="flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700"><i class="fa-solid fa-table-list text-lg"></i><span class="text-[11px] font-bold">جدول الطالب</span></button>
-    <button id="bottomNavQuickLog" onclick="switchMainView('quickLog')" class="flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-clipboard-check text-lg"></i><span class="text-[11px] font-bold">السجل السريع</span></button>
-    <button onclick="openAddJuzModal()" class="flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-circle-plus text-lg text-emerald-700"></i><span class="text-[11px] font-bold">إضافة جزء</span></button>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 h-[68px] bg-white border-t border-slate-200 flex z-30 shadow-lg no-print">
+    <button onclick="toggleMobileStudentDrawer(true)" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-users text-lg"></i><span class="text-[11px] font-bold">الطلاب</span></button>
+    <button id="bottomNavStudentPlan" onclick="switchMainView('students')" class="flex-1 flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700"><i class="fa-solid fa-table-list text-lg"></i><span class="text-[11px] font-bold">الجدول</span></button>
+    <button id="bottomNavQuickLog" onclick="switchMainView('quickLog')" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-clipboard-check text-lg"></i><span class="text-[11px] font-bold">السجل السريع</span></button>
+    <button id="bottomNavLeaderboard" onclick="switchMainView('leaderboard')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-trophy text-lg"></i><span class="text-[11px] font-bold">التصنيف</span></button>
+    <button onclick="openAddJuzModal()" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-circle-plus text-lg text-emerald-700"></i><span class="text-[11px] font-bold">إضافة جزء</span></button>
   </nav>
 
   <!-- Modal: student -->
@@ -362,6 +445,30 @@
     </div>
   </div>
 
+
+  <!-- Modal: leaderboard settings -->
+  <div id="lbSettingsModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="font-bold text-lg text-slate-800">إعدادات نظام الترتيب</h3>
+        <button onclick="closeModal('lbSettingsModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الفترة الافتراضية للعرض</label>
+          <select id="lbSetPeriod" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="all">الكل</option><option value="day">اليوم</option><option value="week">هذا الأسبوع</option><option value="month">هذا الشهر</option></select></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">معيار الترتيب</label>
+          <select id="lbSetMode" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="overall">الترتيب الشامل</option><option value="points">الأعلى نقاطاً فقط</option><option value="progress">الأكثر حفظاً وإنجازاً</option><option value="streak">الأعلى حماساً</option><option value="errors">الأقل أخطاءً</option></select></div>
+        <div class="text-xs font-bold text-slate-700 pt-1">أوزان الترتيب الشامل</div>
+        <div class="grid grid-cols-2 gap-2"><div><label class="block text-[11px] font-bold text-slate-700 mb-1">نقاط الحوافز (× الرصيد)</label><input type="number" step="0.5" id="lbW_points" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">مقطع حفظ منجز</label><input type="number" step="0.5" id="lbW_hifz" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">مقطع مراجعة منجز</label><input type="number" step="0.5" id="lbW_review" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">تقييم «ممتاز» إضافي</label><input type="number" step="0.5" id="lbW_excellent" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل يوم حماس</label><input type="number" step="0.5" id="lbW_streak" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل شارة</label><input type="number" step="0.5" id="lbW_badge" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">خصم لكل خطأ</label><input type="number" step="0.5" id="lbW_error" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div></div>
+        <p class="text-[11px] text-slate-500">عند اختيار فترة (يوم/أسبوع/شهر) تُحتسب النقاط والمقاطع والأخطاء ضمنها فقط، ولا يدخل الحماس والشارات.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="resetLbSettings()" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">افتراضي</button>
+        <button onclick="saveLbSettings()" class="flex-1 sm:flex-none min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">حفظ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: settings -->
   <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200">
@@ -380,6 +487,53 @@
     </div>
   </div>
 
+  <!-- Modal: student login account -->
+  <div id="studentAccountModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+        <h3 class="font-bold text-lg text-slate-800">حساب دخول الطالب</h3>
+        <button onclick="closeModal('studentAccountModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-sm text-slate-700 mb-2">الطالب: <strong id="acctStudentName" class="text-emerald-900">—</strong></p>
+      <div id="acctExisting" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 mb-3"></div>
+      <p class="text-[11px] text-slate-500 leading-relaxed mb-3">يدخل الطالب بهذا الحساب ويرى جدوله ونقاطه ولوحة التصنيف <strong>للقراءة فقط</strong>. إنشاء حساب جديد يستبدل الحساب القديم لنفس الطالب.</p>
+      <div class="space-y-3">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم (إنجليزي/أرقام)</label><input type="text" id="acctUsername" dir="ltr" autocomplete="off" placeholder="مثال: abdullah12" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور (6 أحرف على الأقل)</label>
+          <div class="flex gap-2"><input type="text" id="acctPassword" dir="ltr" autocomplete="off" class="min-w-0 flex-1 min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"><button onclick="genStudentPassword()" class="shrink-0 min-h-[44px] px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold">توليد</button></div></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button id="btnDeleteAcct" onclick="deleteStudentAccount()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">حذف الحساب</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('studentAccountModal')" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إغلاق</button>
+          <button onclick="saveStudentAccount()" class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">حفظ الحساب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Supabase direct config -->
+  <div id="supabaseCfgModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-[60] p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+        <h3 class="font-bold text-lg text-slate-800">الربط المباشر بـ Supabase</h3>
+        <button onclick="closeModal('supabaseCfgModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">للمعاينة المحلية أو خارج Vercel فقط. يُحفظ في هذا المتصفح. استخدم مفتاح <strong>anon</strong> فقط، ولا تُدخل مفتاح service_role هنا أبداً.</p>
+      <div class="space-y-3">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_URL</label><input type="url" id="cfgSbUrl" dir="ltr" placeholder="https://xxxx.supabase.co" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_ANON_KEY</label><input type="password" id="cfgSbKey" dir="ltr" placeholder="eyJ..." class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="clearSupabaseCfg()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">مسح الإعدادات</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('supabaseCfgModal')" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
+          <button onclick="saveSupabaseCfg()" class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: backup -->
   <div id="backupModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
@@ -387,7 +541,7 @@
         <h3 class="font-bold text-lg text-slate-800">النسخ الاحتياطي ونقل البيانات</h3>
         <button onclick="closeModal('backupModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <p class="text-xs text-slate-600 mb-3 leading-relaxed">يمكنك أخذ نسخة احتياطية كنص أو ملف JSON في أي وقت، مع استمرار المزامنة السحابية.</p>
+      <p class="text-xs text-slate-600 mb-3 leading-relaxed">يمكنك أخذ نسخة احتياطية كنص أو ملف JSON في أي وقت، حتى مع المزامنة السحابية.</p>
       <div class="space-y-3">
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -480,48 +634,141 @@
     }
 
     // =========================================================================
-    // 3. STATE, STORAGE & OFFICIAL CLOUD AUTH
+    // 3. STATE, STORAGE, AUTH MODES (cloud via Vercel / direct Supabase / local)
     // =========================================================================
     const API_ENDPOINT = "/api/quran";
-    const SB_SESSION_KEY = "quranTrackerOfficialSession_v1";
-    const STORAGE_PREFIX = "quranTrackerCloudCache_v1";
+    const SB_CFG_KEY = "quranTrackerSupabaseCfg_v1";
+    const SB_SESSION_KEY = "quranTrackerSimpleSession_v1";
+    const STORAGE_PREFIX = "quranTrackerState_v1";
     const IDB_NAME = "QuranTrackerDB";
     const IDB_STORE = "appStore";
 
-    let activeAccountCreds = null;   // { username, token }
+    let mode = null;                 // "cloud" | "local" | null
+    let activeAccountCreds = null;   // {username,token} in cloud mode
     let cloudSyncTimer = null;
     let syncSeq = 0;
     let appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
     let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", view: "students", editingStudentId: null };
     let storageHealthy = false;
+    let serverLeaderboard = [];      // ملخص الصدارة القادم من السيرفر لحساب الطالب
 
-    function storageKey() {
-      return STORAGE_PREFIX + ":" + (activeAccountCreds ? activeAccountCreds.username : "guest");
+    function isStudentSession() { return mode === "cloud" && !!activeAccountCreds && activeAccountCreds.role === "student"; }
+    function canWrite() { return !isStudentSession(); }
+    function applyRoleUI() {
+      document.body.classList.toggle("student-mode", isStudentSession());
+      document.getElementById("lblViewStudents").textContent = isStudentSession() ? "جدولي" : "جداول الطلاب";
     }
 
+    // معرّف السجل/الحلقة الثابت (يطابق id في جدول quran_app_data) — لا يرتبط بالحساب
+    const CIRCLE_ID = "default_circle";
+    function storageKey() { return STORAGE_PREFIX + ":" + (mode === "cloud" ? CIRCLE_ID : "local"); }
+
+    // ---- Sync status badge ----
     function setSyncStatus(state) {
       const b = document.getElementById("syncBadge"), t = document.getElementById("syncBadgeText"), i = b.querySelector("i");
       const map = {
+        local:  ["fa-solid fa-laptop", "محفوظ محلياً", "bg-emerald-800 text-emerald-100"],
         saving: ["fa-solid fa-spinner fa-spin", "جاري الحفظ...", "bg-amber-500 text-emerald-950"],
-        saved:  ["fa-solid fa-cloud-arrow-up", "متصل بالسحابة", "bg-emerald-700 text-white"],
-        error:  ["fa-solid fa-triangle-exclamation", "فشلت المزامنة — اضغط للإعادة", "bg-rose-600 text-white"]
+        saved:  ["fa-solid fa-cloud-arrow-up", "تم الحفظ في السحابة", "bg-emerald-700 text-white"],
+        error:  ["fa-solid fa-triangle-exclamation", "فشلت المزامنة — اضغط للإعادة", "bg-rose-600 text-white"],
+        readonly: ["fa-solid fa-eye", "وضع القراءة فقط", "bg-sky-700 text-white"]
       };
-      const m = map[state] || map.saved;
+      const m = map[state] || map.local;
       i.className = m[0]; t.textContent = m[1];
       b.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold " + m[2];
     }
 
-    function apiError(msg, status) { const e = new Error(msg); e.status = status; return e; }
+    // ---- Direct Supabase config (preview only) ----
+    function getDirectSupabaseCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null");
+        if (saved && saved.url && saved.key) return saved;
+      } catch (e) {}
+      return null;
+    }
+    function openSupabaseCfgModal() {
+      const c = getDirectSupabaseCfg() || {};
+      document.getElementById("cfgSbUrl").value = c.url || "";
+      document.getElementById("cfgSbKey").value = c.key || "";
+      openModal("supabaseCfgModal");
+    }
+    function saveSupabaseCfg() {
+      const url = document.getElementById("cfgSbUrl").value.trim();
+      const key = document.getElementById("cfgSbKey").value.trim();
+      if (!/^https?:\/\//.test(url) || !key) { showToast("أدخل رابطاً صحيحاً ومفتاح anon", true); return; }
+      try { localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key })); }
+      catch (e) { showToast("تعذر الحفظ: التخزين المحلي غير متاح", true); return; }
+      closeModal("supabaseCfgModal"); showToast("تم حفظ إعدادات الربط المباشر");
+    }
+    function clearSupabaseCfg() {
+      try { localStorage.removeItem(SB_CFG_KEY); } catch (e) {}
+      document.getElementById("cfgSbUrl").value = ""; document.getElementById("cfgSbKey").value = "";
+      showToast("تم مسح الإعدادات");
+    }
 
+    function apiError(msg, status) { const e = new Error(msg); e.status = status; return e; }
     async function callQuranApi(payload) {
-      const res = await fetch(API_ENDPOINT, {
+      // 1) Vercel serverless endpoint
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch(API_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (res.status !== 404 && res.status !== 405) {
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) { const er = apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status); er.fromServer = true; throw er; }
+            return json;
+          }
+        } catch (err) {
+          if (err.fromServer) throw err;   // إجابة حقيقية من السيرفر (كلمة مرور خاطئة، انتهاء جلسة، قراءة فقط...)
+        }                                  // شبكة/404 → نجرب الربط المباشر
+      }
+      // 2) Direct Supabase RPC fallback (يعمل فقط إن كانت الدوال ممنوحة لـ anon — غير مستحسن)
+      const names = {
+        login: "login_quran_account", resume: "resume_quran_session", save: "save_quran_account", logout: "logout_quran_account",
+        list_students: "list_student_accounts", create_student: "create_student_account", delete_student: "delete_student_account"
+      };
+      const cfg = getDirectSupabaseCfg();
+      if (!cfg) throw apiError("الخادم /api/quran غير متاح هنا. استخدم الوضع المحلي، أو أدخل إعدادات Supabase المباشرة.", 0);
+      if (!names[payload.action]) throw apiError("هذه الميزة تتطلب الخادم (Vercel)", 0);
+      const bodies = {
+        login:          () => ({ p_username: payload.username, p_password: payload.password }),
+        save:           () => ({ p_username: payload.username, p_token: payload.token, p_data: payload.data }),
+        create_student: () => ({ p_username: payload.username, p_token: payload.token, p_student_username: payload.studentUsername, p_student_password: payload.studentPassword, p_student_id: payload.studentId }),
+        delete_student: () => ({ p_username: payload.username, p_token: payload.token, p_student_id: payload.studentId })
+      };
+      const body = (bodies[payload.action] || (() => ({ p_username: payload.username, p_token: payload.token })))();
+      const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/rest/v1/rpc/${names[payload.action]}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": `Bearer ${cfg.key}` },
+        body: JSON.stringify(body)
       });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status);
-      return json;
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw apiError((json && json.message) || "تعذر الاتصال بقاعدة البيانات (تأكد من صلاحيات الدوال)", res.status);
+      if (payload.action === "login") {
+        if (!json || !json.ok) throw apiError(json && json.locked ? "الحساب مقفل مؤقتاً، حاول بعد 15 دقيقة" : "اسم المستخدم أو كلمة المرور غير صحيحة", 401);
+        return { token: json.token, role: json.role || "teacher", student_id: json.student_id || null, data: json.data };
+      }
+      if (payload.action === "resume") { if (!json) throw apiError("انتهت الجلسة", 401); return { role: json.role || "teacher", student_id: json.student_id || null, data: json.data }; }
+      if (payload.action === "save") {
+        if (json === "forbidden") throw apiError("حساب الطالب للقراءة فقط", 403);
+        if (json !== "ok") throw apiError("انتهت الجلسة، سجّل الدخول من جديد", 401);
+        return { ok: true };
+      }
+      if (["list_students", "create_student", "delete_student"].includes(payload.action)) {
+        const st = json && json.status;
+        if (st !== "ok") {
+          const msgs = {
+            invalid:    [401, "انتهت الجلسة، سجّل الدخول من جديد"],
+            forbidden:  [403, "هذه العملية للمعلم فقط"],
+            exists:     [409, "اسم المستخدم مستخدم مسبقاً، اختر اسماً آخر"],
+            no_student: [404, "الطالب غير موجود في السجل السحابي بعد، انتظر ثانية حتى تتم المزامنة ثم أعد المحاولة"],
+            bad_input:  [400, "بيانات غير صالحة (اسم مستخدم 3-50 حرفاً إنجليزياً/أرقاماً، وكلمة مرور 6 أحرف على الأقل)"]
+          };
+          const m = msgs[st] || [500, "استجابة غير متوقعة من قاعدة البيانات"];
+          throw apiError(m[1], m[0]);
+        }
+        return payload.action === "list_students" ? { accounts: json.accounts || [] } : { ok: true };
+      }
+      return { ok: true };
     }
 
     async function handleLogin(ev) {
@@ -534,35 +781,45 @@
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>جاري التحقق...</span>`;
       try {
-        const { token, data } = await callQuranApi({ action: "login", username, password });
-        activeAccountCreds = { username, token };
+        const r = await callQuranApi({ action: "login", username, password });
+        mode = "cloud";
+        activeAccountCreds = { username, token: r.token, role: r.role || "teacher", studentId: r.student_id || null };   // لا تُحفظ كلمة المرور أبداً
         try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}
-        await onAuthenticated(data);
+        await onAuthenticated(r.data);
       } catch (err) {
+        mode = null; activeAccountCreds = null; applyRoleUI();
         errBox.textContent = "فشل الدخول: " + (err.message || "اسم المستخدم أو كلمة المرور غير صحيحة");
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>`;
       }
+    }
+
+    async function enterLocalMode() {
+      mode = "local"; activeAccountCreds = null;
+      try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ local: true })); } catch (e) {}
+      await onAuthenticated(null);
     }
 
     function handleLogout() {
       clearTimeout(cloudSyncTimer);
-      if (activeAccountCreds) {
+      if (mode === "cloud" && activeAccountCreds) {
         callQuranApi({ action: "logout", username: activeAccountCreds.username, token: activeAccountCreds.token }).catch(() => {});
       }
-      activeAccountCreds = null;
+      mode = null; activeAccountCreds = null; serverLeaderboard = [];
       try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
-      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
-      ui.activeStudentId = null;
+      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. نورالدين" }, students: [] };
+      ui.activeStudentId = null; ui.view = "students";
+      applyRoleUI();
       document.getElementById("loginPasswordInput").value = "";
       document.getElementById("authGateScreen").classList.remove("hidden");
       showToast("تم تسجيل الخروج");
     }
 
     function scheduleCloudSync() {
-      if (!activeAccountCreds) return;
+      if (isStudentSession()) { setSyncStatus("readonly"); return; }
+      if (mode !== "cloud" || !activeAccountCreds) { setSyncStatus("local"); return; }
       clearTimeout(cloudSyncTimer);
       setSyncStatus("saving");
       const mySeq = ++syncSeq;
@@ -575,37 +832,80 @@
           if (e.status === 401) {
             persistLocal();
             handleLogout();
-            showToast("انتهت الجلسة. سجّل الدخول من جديد", true);
+            showToast("انتهت الجلسة. سجّل الدخول من جديد (بياناتك محفوظة محلياً)", true);
             return;
           }
-          setSyncStatus("error");
-          showToast("فشلت المزامنة السحابية — تم حفظ نسخة مؤقتة محلياً", true);
+          setSyncStatus("error"); showToast(e.status === 403 ? e.message : "فشلت المزامنة السحابية — بياناتك محفوظة محلياً", true);
         }
       }, 700);
     }
+    function retrySync() { if (mode === "cloud" && !isStudentSession()) scheduleCloudSync(); }
 
-    function retrySync() { if (activeAccountCreds) scheduleCloudSync(); }
+    function applyStudentPayload(r) {
+      const d = (r && r.data) || {};
+      appState = { settings: d.settings || appState.settings, students: Array.isArray(d.students) ? d.students : [] };
+      serverLeaderboard = Array.isArray(d.leaderboard) ? d.leaderboard : [];
+    }
+    async function refreshStudentData() {
+      if (!isStudentSession()) return;
+      try {
+        const r = await callQuranApi({ action: "resume", username: activeAccountCreds.username, token: activeAccountCreds.token });
+        applyStudentPayload(r);
+        ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
+        renderAll(); showToast("تم تحديث البيانات");
+      } catch (e) {
+        if (e.status === 401) { handleLogout(); showToast("انتهت الجلسة، سجّل الدخول من جديد", true); }
+        else showToast("تعذر التحديث، تحقق من الاتصال", true);
+      }
+    }
 
     async function onAuthenticated(cloudData) {
       document.getElementById("authGateScreen").classList.add("hidden");
-      document.getElementById("storageWarningBanner").classList.add("hidden");
-      document.getElementById("storageWarningBanner").classList.remove("flex");
+      const warn = document.getElementById("storageWarningBanner");
+      warn.classList.add("hidden"); warn.classList.remove("flex");
+      applyRoleUI();
 
-      if (cloudData && Array.isArray(cloudData.students) && cloudData.students.length) {
-        appState = { settings: cloudData.settings || appState.settings, students: cloudData.students };
-        persistLocal();
+      let offerLocal = null;
+      if (isStudentSession()) {
+        // الطالب: بيانات القراءة فقط من السيرفر، ولا شيء يُكتب في الكاش المحلي
+        applyStudentPayload({ data: cloudData });
+        setSyncStatus("readonly");
+      } else if (mode === "cloud") {
+        const hasCloud = cloudData && Array.isArray(cloudData.students) && cloudData.students.length;
+        if (hasCloud) {
+          // السحابة هي المرجع: تُعتمد فوراً وتستبدل الكاش المحلي كاملاً
+          appState = { settings: cloudData.settings || appState.settings, students: cloudData.students };
+          persistLocal();
+        } else {
+          // السحابة فارغة: لا نرفع شيئاً تلقائياً ولا نُنشئ طالباً افتراضياً
+          offerLocal = await peekLocalState();
+          appState = { settings: (cloudData && cloudData.settings) || appState.settings, students: [] };
+        }
         setSyncStatus("saved");
       } else {
-        await loadState();
-        scheduleCloudSync();
+        await loadState();           // الوضع المحلي فقط
+        setSyncStatus("local");
       }
+
       ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
       ui.activePlanIndex = 0;
       renderAll();
       switchMainView("students");
-      showToast("تم تسجيل الدخول بنجاح");
+      if (isStudentSession() && !appState.students.length) showToast("لا توجد بيانات مرتبطة بحسابك، تواصل مع معلمك", true);
+      else showToast(mode === "cloud" ? "أهلاً بك! تم تحميل السجلات من السحابة" : "تم الدخول في الوضع المحلي");
+
+      if (offerLocal && offerLocal.students && offerLocal.students.length) {
+        askConfirm("السحابة فارغة",
+          `وُجدت نسخة محلية في هذا المتصفح فيها ${offerLocal.students.length} طالب. هل ترفعها إلى السحابة؟ (إذا ألغيت يبدأ السجل فارغاً ولن يُرفع شيء)`,
+          () => {
+            appState = { settings: offerLocal.settings || appState.settings, students: offerLocal.students };
+            ui.activeStudentId = appState.students[0].id; ui.activePlanIndex = 0;
+            saveState(); renderAll(); showToast("تم رفع النسخة المحلية إلى السحابة");
+          });
+      }
     }
 
+    // ---- IndexedDB + localStorage + window.name ----
     function openIDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error("no-idb"));
@@ -638,19 +938,23 @@
       } catch (e) { return null; }
     }
     function persistLocal() {
+      if (isStudentSession()) return;   // لا كاش محلي لحساب الطالب
       const serialized = JSON.stringify(appState);
       try { window.name = "QT_DATA:" + storageKey() + "|" + serialized; } catch (e) {}
       try { localStorage.setItem(storageKey(), serialized); storageHealthy = true; } catch (e) {}
       writeIDB(serialized).then(ok => {
-        if (!ok && !storageHealthy) {
+        if (!ok && !storageHealthy && mode !== "cloud") {
           const b = document.getElementById("storageWarningBanner");
           b.classList.remove("hidden"); b.classList.add("flex");
         }
       });
     }
-    function saveState() { persistLocal(); scheduleCloudSync(); }
+    function saveState() {
+      if (!canWrite()) { showToast("حساب الطالب للقراءة فقط", true); return; }
+      persistLocal(); scheduleCloudSync();
+    }
 
-    async function loadState() {
+    async function readLocalRaw() {
       let raw = null;
       try { raw = localStorage.getItem(storageKey()); if (raw) storageHealthy = true; } catch (e) {}
       if (!raw) { raw = await readIDB(); if (raw) storageHealthy = true; }
@@ -659,15 +963,21 @@
         const sep = body.indexOf("|");
         if (sep > 0 && body.slice(0, sep) === storageKey()) raw = body.slice(sep + 1);
       }
-      if (raw) {
-        try {
-          const d = JSON.parse(raw);
-          if (d && Array.isArray(d.students)) {
-            appState = { settings: d.settings || appState.settings, students: d.students };
-            persistLocal();
-            return;
-          }
-        } catch (e) {}
+      return raw;
+    }
+    async function peekLocalState() {
+      const raw = await readLocalRaw();
+      if (!raw) return null;
+      try { const d = JSON.parse(raw); if (d && Array.isArray(d.students)) return d; } catch (e) {}
+      return null;
+    }
+    // يُستدعى في الوضع المحلي فقط
+    async function loadState() {
+      const d = await peekLocalState();
+      if (d) {
+        appState = { settings: d.settings || appState.settings, students: d.students };
+        persistLocal();
+        return;
       }
       appState.students = [{ id: uid(), name: "عبدالله صالح", circle: appState.settings.circle, startDate: todayStr(), plans: [buildPlan(30, 2, todayStr())] }];
       persistLocal();
@@ -736,18 +1046,25 @@
     // 5. VIEW SWITCHING
     // =========================================================================
     function switchMainView(v) {
+      if (isStudentSession() && v === "quickLog") v = "students";
       ui.view = v;
-      document.getElementById("viewStudents").classList.toggle("hidden", v !== "students");
-      document.getElementById("viewQuickLog").classList.toggle("hidden", v !== "quickLog");
-      const on = "px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm";
-      const off = "px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700";
+      ["Students", "QuickLog", "Leaderboard"].forEach(n => {
+        const key = n.charAt(0).toLowerCase() + n.slice(1);
+        document.getElementById("view" + n).classList.toggle("hidden", v !== key);
+      });
+      const base = "px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 ";
+      const on = base + "bg-white text-emerald-900 shadow-sm";
+      const off = base + "bg-emerald-800 text-emerald-100 hover:bg-emerald-700";
       document.getElementById("btnViewStudents").className = "hidden md:flex " + (v === "students" ? on : off);
-      document.getElementById("btnViewQuickLog").className = "hidden md:flex " + (v === "quickLog" ? on : off);
-      const bOn = "flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700";
-      const bOff = "flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50";
+      document.getElementById("btnViewQuickLog").className = "teacher-only hidden md:flex " + (v === "quickLog" ? on : off);
+      document.getElementById("btnViewLeaderboard").className = "hidden md:flex " + (v === "leaderboard" ? on : off);
+      const bOn = "flex-1 flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700";
+      const bOff = "flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50";
       document.getElementById("bottomNavStudentPlan").className = v === "students" ? bOn : bOff;
-      document.getElementById("bottomNavQuickLog").className = v === "quickLog" ? bOn : bOff;
+      document.getElementById("bottomNavQuickLog").className = "teacher-only " + (v === "quickLog" ? bOn : bOff);
+      document.getElementById("bottomNavLeaderboard").className = v === "leaderboard" ? bOn : bOff;
       if (v === "quickLog") { renderQuickLog(); populateQuickStudents(); }
+      if (v === "leaderboard") renderLeaderboard();
     }
 
     // =========================================================================
@@ -764,18 +1081,27 @@
       const list = appState.students.filter(s => !q || s.name.includes(q));
       document.getElementById("studentCount").textContent = appState.students.length;
       document.getElementById("mobileDrawerStudentCount").textContent = appState.students.length;
+      const qb = "min-h-[30px] px-2.5 rounded-lg text-[11px] font-extrabold";
       const html = list.length ? list.map(s => {
-        const act = s.id === ui.activeStudentId, pct = studentProgress(s);
-        return `<button onclick="selectStudent('${esc(s.id)}')" class="w-full text-right px-4 py-3 flex items-center gap-3 transition ${act ? "bg-emerald-50 border-r-4 border-emerald-700" : "hover:bg-slate-50"}">
-          <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0">${esc(s.name.charAt(0))}</div>
-          <div class="min-w-0 flex-1"><div class="font-bold text-sm text-slate-800 truncate">${esc(s.name)}</div>
-          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div></div>
-          <span class="text-[11px] font-bold text-slate-500">${pct}%</span></button>`;
+        const act = s.id === ui.activeStudentId, pct = studentProgress(s), pts = Number(s.points) || 0, id = esc(s.id);
+        return `<div onclick="selectStudent('${id}')" class="cursor-pointer px-4 py-3 transition ${act ? "bg-emerald-50 border-r-4 border-emerald-700" : "hover:bg-slate-50"}">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0">${esc(s.name.charAt(0))}</div>
+            <div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm text-slate-800 truncate">${esc(s.name)}</span>${isAssistantToday(s) ? ASSIST_BADGE : ""}</div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div></div>
+            <div class="shrink-0 text-center"><div class="text-[11px] font-bold text-slate-500">${pct}%</div><div class="text-[11px] font-extrabold text-sky-700">${pts} ⭐</div></div>
+          </div>
+          <div class="teacher-only flex items-center gap-1 mt-2" onclick="event.stopPropagation()">
+            <button onclick="adjustPoints('${id}',1)" class="${qb} bg-emerald-100 text-emerald-900">+1</button>
+            <button onclick="adjustPoints('${id}',5)" class="${qb} bg-emerald-100 text-emerald-900">+5</button>
+            <button onclick="adjustPoints('${id}',-1)" class="${qb} bg-rose-100 text-rose-800">−1</button>
+            <button onclick="toggleAssistant('${id}')" title="مساعد اليوم" class="${qb} border ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : "bg-white border-slate-300 text-slate-600"}">⭐ مساعد</button>
+          </div></div>`;
       }).join("") : `<div class="p-5 text-center text-sm text-slate-400">لا توجد نتائج</div>`;
       document.getElementById("studentListContainer").innerHTML = html;
       document.getElementById("mobileDrawerStudentList").innerHTML = html;
       document.getElementById("mobileStudentChips").innerHTML = appState.students.map(s =>
-        `<button onclick="selectStudent('${esc(s.id)}')" class="shrink-0 h-9 px-3 rounded-lg text-xs font-bold whitespace-nowrap ${s.id === ui.activeStudentId ? "bg-white text-emerald-900" : "bg-emerald-800 text-emerald-100"}">${esc(s.name)}</button>`).join("");
+        `<button onclick="selectStudent('${esc(s.id)}')" class="shrink-0 h-9 px-3 rounded-lg text-xs font-bold whitespace-nowrap ${s.id === ui.activeStudentId ? "bg-white text-emerald-900" : "bg-emerald-800 text-emerald-100"}">${esc(s.name)}${isAssistantToday(s) ? " ⭐" : ""}</button>`).join("");
     }
     function selectStudent(id) {
       ui.activeStudentId = id; ui.activePlanIndex = 0; ui.filter = "all";
@@ -818,7 +1144,7 @@
       } else {
         const juz = parseInt(document.getElementById("inputInitialJuz").value, 10);
         const split = parseInt(document.getElementById("inputInitialSplit").value, 10);
-        const s = { id: uid(), name, circle, startDate: todayStr(), plans: [buildPlan(juz, split, todayStr())] };
+        const s = { id: uid(), name, circle, startDate: todayStr(), points: 0, pointsLog: [], streak: 0, badges: [], customBadges: [], assistantDate: "", plans: [buildPlan(juz, split, todayStr())] };
         appState.students.push(s);
         ui.activeStudentId = s.id; ui.activePlanIndex = 0;
         showToast("تمت إضافة الطالب وتوليد الجدول");
@@ -829,6 +1155,7 @@
       const s = getStudent(); if (!s) return;
       askConfirm("حذف الطالب", `سيتم حذف الطالب "${s.name}" وجميع سجلاته نهائياً. هل أنت متأكد؟`, () => {
         appState.students = appState.students.filter(x => x.id !== s.id);
+        if (mode === "cloud") callQuranApi({ action: "delete_student", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: s.id }).catch(() => {});
         ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
         ui.activePlanIndex = 0;
         saveState(); renderAll(); showToast("تم حذف الطالب");
@@ -902,6 +1229,7 @@
     // 8. ROW EDITING
     // =========================================================================
     function updateRowField(i, field, value, rerender) {
+      if (!canWrite()) return;
       const p = getPlan(); if (!p || !p.rows[i]) return;
       const r = p.rows[i];
       if (field === "memErr" || field === "tajErr") value = Math.max(0, parseInt(value, 10) || 0);
@@ -949,6 +1277,7 @@
         : "سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ القُرْآنِ الكَرِيم";
       document.getElementById("statSplitMode").textContent = p ? SPLIT_LABELS[p.split] : "—";
       document.getElementById("printFooterPageInfo").textContent = p ? `الجزء ${p.juz}: ص ${JUZ[p.juz - 1].start} – ${JUZ[p.juz - 1].end}` : "";
+      renderPointsPanel(s);
 
       document.getElementById("studentJuzTabs").innerHTML = s.plans.map((pl, i) =>
         `<button onclick="selectPlan(${i})" class="shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${i === ui.activePlanIndex ? "bg-emerald-800 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}">جزء ${esc(JUZ[pl.juz - 1].name)} (${pl.juz})</button>`).join("");
@@ -973,7 +1302,7 @@
         tbody.innerHTML = visible.map(({ r, i }, k) => rowDesktop(r, i, k + 1)).join("");
         cards.innerHTML = visible.map(({ r, i }, k) => rowMobile(r, i, k + 1)).join("");
       }
-      renderStats();
+      renderStats(); applyReadOnlyLock();
     }
     function rowDesktop(r, i, n) {
       const inp = "w-full bg-transparent border border-slate-200/70 hover:border-slate-300 focus:border-emerald-600 focus:bg-white rounded-lg px-2 py-1.5 text-sm transition";
@@ -1001,6 +1330,272 @@
         <div class="flex gap-2 mb-2">${counter("أخطاء الحفظ", "memErr", r.memErr, "text-rose-600")}${counter("أخطاء التجويد", "tajErr", r.tajErr, "text-amber-600")}</div>
         <input type="text" value="${esc(r.note)}" placeholder="ملاحظات..." oninput="updateRowField(${i},'note',this.value,false)" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 mb-2">
         <input type="text" value="${esc(r.teacher)}" placeholder="اسم المُسمِّع" oninput="updateRowField(${i},'teacher',this.value,false)" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3"></div>`;
+    }
+
+    // =========================================================================
+    // 9b. POINTS, ASSISTANT OF THE DAY, LEADERBOARD, STUDENT ACCOUNTS
+    // =========================================================================
+    const ASSIST_BADGE = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold whitespace-nowrap">مساعد اليوم ⭐</span>`;
+    // الشارة تُعتبر فعّالة إذا كان تاريخها اليوم (تنتهي تلقائياً في اليوم التالي)
+    // تجهيز لصلاحيات مستقبلية: isAssistantToday(student) هي نقطة الفحص الوحيدة.
+    function isAssistantToday(s) { return !!s && s.assistantDate === todayStr(); }
+
+    function adjustPoints(id, delta, note) {
+      if (!canWrite()) return;
+      const s = getStudent(id); if (!s) return;
+      delta = parseInt(delta, 10);
+      if (!delta || Math.abs(delta) > 1000) { showToast("أدخل قيمة صحيحة (غير صفر)", true); return; }
+      s.points = (Number(s.points) || 0) + delta;
+      s.pointsLog = (Array.isArray(s.pointsLog) ? s.pointsLog : []).concat([{ d: todayStr(), v: delta, note: (note || "").trim().slice(0, 120) }]).slice(-30);
+      saveState(); renderAll();
+      showToast(`${delta > 0 ? "+" : ""}${delta} نقطة لـ ${s.name} (الرصيد ${s.points})`);
+    }
+    function applyCustomPoints() {
+      const v = document.getElementById("pointsCustomValue"), n = document.getElementById("pointsCustomNote");
+      const id = ui.activeStudentId, val = v.value, note = n.value;
+      v.value = ""; n.value = "";
+      adjustPoints(id, val, note);
+    }
+    function quickPoints(v) {
+      const n = document.getElementById("pointsCustomNote"), note = n.value; n.value = "";
+      adjustPoints(ui.activeStudentId, v, note);
+    }
+    function togglePointsLog() { ui.showAllLog = !ui.showAllLog; const s = getStudent(); if (s) renderPointsPanel(s); }
+    function toggleAssistant(id) {
+      if (!canWrite()) return;
+      const s = getStudent(id); if (!s) return;
+      s.assistantDate = isAssistantToday(s) ? "" : todayStr();
+      saveState(); renderAll();
+      showToast(s.assistantDate ? `${s.name} هو مساعد اليوم ⭐` : `أُلغيت شارة مساعد اليوم عن ${s.name}`);
+    }
+    function renderPointsPanel(s) {
+      const pts = Number(s.points) || 0, assist = isAssistantToday(s);
+      document.getElementById("statPoints").textContent = pts;
+      document.getElementById("dispAssistantBadge").innerHTML = assist ? ASSIST_BADGE : "";
+      document.getElementById("pointsAssistantBadge").innerHTML = assist ? ASSIST_BADGE : "";
+      const allLog = (Array.isArray(s.pointsLog) ? s.pointsLog : []).slice().reverse();
+      const log = ui.showAllLog ? allLog : allLog.slice(0, 5);
+      const tb = document.getElementById("btnTogglePointsLog");
+      tb.textContent = ui.showAllLog ? "عرض الأحدث فقط" : "عرض سجل الحركات (آخر " + allLog.length + ")";
+      tb.classList.toggle("hidden", allLog.length <= 5 && !ui.showAllLog);
+      renderBadgesPanel(s);
+      document.getElementById("pointsLogList").innerHTML = log.length
+        ? log.map(l => `<div class="flex items-center gap-2"><span class="font-extrabold ${l.v > 0 ? "text-emerald-700" : "text-rose-700"}" dir="ltr">${l.v > 0 ? "+" : ""}${esc(l.v)}</span><span class="text-slate-400">${esc(l.d)}</span><span class="min-w-0 flex-1">${esc(l.note)}</span></div>`).join("")
+        : `<div class="text-slate-400">لا توجد حركات نقاط بعد</div>`;
+    }
+    function applyReadOnlyLock() {
+      const ro = !canWrite();
+      document.getElementById("studentWorkspace").classList.toggle("ro", ro);
+      if (!ro) return;
+      ["planTableBody", "mobilePlanCardsContainer"].forEach(id =>
+        document.getElementById(id).querySelectorAll("input,select,button").forEach(el => { el.disabled = true; }));
+    }
+
+    // ---- Badges & streak ----
+    const BADGE_COLORS = { amber: "bg-amber-100 text-amber-800 border-amber-300", emerald: "bg-emerald-100 text-emerald-800 border-emerald-300", sky: "bg-sky-100 text-sky-800 border-sky-300", rose: "bg-rose-100 text-rose-800 border-rose-300", violet: "bg-violet-100 text-violet-800 border-violet-300", orange: "bg-orange-100 text-orange-800 border-orange-300" };
+    const BADGES = [
+      { id: "flame",    icon: "🔥", name: "شعلة الحماس (7 أيام)", color: "orange" },
+      { id: "fajr",     icon: "🌅", name: "فارس الفجر", color: "sky" },
+      { id: "flawless", icon: "💎", name: "تلاوة بلا أخطاء", color: "violet" },
+      { id: "commit",   icon: "🛡️", name: "نجم الالتزام", color: "emerald" }
+    ];
+    function normStudent(s) {   // قيم افتراضية آمنة للبيانات القديمة
+      s.points = Number(s.points) || 0;
+      s.streak = Math.max(0, parseInt(s.streak, 10) || 0);
+      if (!Array.isArray(s.badges)) s.badges = [];
+      if (!Array.isArray(s.customBadges)) s.customBadges = [];
+      if (!Array.isArray(s.pointsLog)) s.pointsLog = [];
+      return s;
+    }
+    function badgeDefs(s) { return BADGES.concat((s.customBadges || []).map(c => ({ id: c.id, icon: c.icon, name: c.name, color: c.color, custom: true }))); }
+    function badgeChip(b) { return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-extrabold whitespace-nowrap ${BADGE_COLORS[b.color] || BADGE_COLORS.amber}">${esc(b.icon)} ${esc(b.name)}</span>`; }
+    function adjustStreak(d) {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      s.streak = d === 0 ? 0 : Math.max(0, (parseInt(s.streak, 10) || 0) + d);
+      saveState(); renderAll();
+    }
+    function toggleBadge(id) {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      const i = s.badges.indexOf(id); if (i >= 0) s.badges.splice(i, 1); else s.badges.push(id);
+      saveState(); renderAll();
+    }
+    function addCustomBadge() {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      const name = document.getElementById("cbName").value.trim(), icon = document.getElementById("cbIcon").value.trim() || "🏅", color = document.getElementById("cbColor").value;
+      if (!name) { showToast("اكتب اسم الشارة", true); return; }
+      const id = "c_" + uid();
+      s.customBadges.push({ id, name: name.slice(0, 30), icon: icon.slice(0, 4), color: BADGE_COLORS[color] ? color : "amber" });
+      s.badges.push(id);
+      document.getElementById("cbName").value = ""; document.getElementById("cbIcon").value = "";
+      saveState(); renderAll(); showToast("تمت إضافة الشارة ومنحها");
+    }
+    function removeCustomBadge(id) {
+      const s = getStudent(); if (!s || !canWrite()) return;
+      s.customBadges = s.customBadges.filter(c => c.id !== id); s.badges = s.badges.filter(b => b !== id);
+      saveState(); renderAll();
+    }
+    function renderBadgesPanel(s) {
+      normStudent(s);
+      document.getElementById("statStreak").textContent = s.streak;
+      const defs = badgeDefs(s), earned = defs.filter(b => s.badges.includes(b.id));
+      document.getElementById("badgesEarned").innerHTML = (isAssistantToday(s) ? ASSIST_BADGE : "") + earned.map(badgeChip).join("")
+        || `<span class="text-xs text-slate-400">لا توجد شارات بعد</span>`;
+      if (isAssistantToday(s) && !earned.length) document.getElementById("badgesEarned").innerHTML = ASSIST_BADGE;
+      const on = "bg-emerald-600 border-emerald-700 text-white", off = "bg-white border-slate-300 text-slate-600";
+      document.getElementById("badgesToggles").innerHTML =
+        `<button onclick="toggleAssistant(null)" class="min-h-[36px] px-3 rounded-xl border text-xs font-extrabold ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : off}">⭐ مساعد اليوم</button>` +
+        defs.map(b => `<span class="inline-flex"><button onclick="toggleBadge('${esc(b.id)}')" class="min-h-[36px] px-3 ${b.custom ? "rounded-s-none rounded-e-xl" : "rounded-xl"} border text-xs font-extrabold ${s.badges.includes(b.id) ? on : off}">${esc(b.icon)} ${esc(b.name)}</button>${b.custom ? `<button onclick="removeCustomBadge('${esc(b.id)}')" title="حذف الشارة نهائياً" class="min-h-[36px] px-2 rounded-s-xl border border-s-0 border-slate-300 text-rose-600 text-xs bg-white">✕</button>` : ""}</span>`).join("");
+    }
+
+    // ---- Leaderboard settings ----
+    const LB_DEFAULT = { period: "all", mode: "overall", weights: { points: 1, hifz: 2, review: 1, excellent: 2, streak: 1, badge: 3, error: 0.5 } };
+    const PERIOD_LABELS = { all: "الكل", day: "اليوم", week: "هذا الأسبوع", month: "هذا الشهر" };
+    const MODE_LABELS = { overall: "الترتيب الشامل (حفظ + نقاط + حماس + شارات + إتقان − أخطاء)", points: "الأعلى نقاطاً", progress: "الأكثر حفظاً وإنجازاً", streak: "الأعلى حماساً", errors: "الأقل أخطاءً" };
+    function getLb() {
+      const c = (appState.settings && appState.settings.leaderboard) || {};
+      return { period: PERIOD_LABELS[c.period] ? c.period : "all", mode: MODE_LABELS[c.mode] ? c.mode : "overall", weights: Object.assign({}, LB_DEFAULT.weights, c.weights || {}) };
+    }
+    function periodStart(p) {
+      const d = new Date();
+      if (p === "week") d.setDate(d.getDate() - ((d.getDay() + 1) % 7));   // الأسبوع يبدأ السبت
+      else if (p === "month") d.setDate(1);
+      else if (p !== "day") return "";
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function setLbPeriod(p) { ui.lbPeriod = p; renderLeaderboard(); }
+    function openLbSettings() {
+      if (!canWrite()) return; const c = getLb();
+      document.getElementById("lbSetPeriod").value = c.period; document.getElementById("lbSetMode").value = c.mode;
+      Object.keys(c.weights).forEach(k => { document.getElementById("lbW_" + k).value = c.weights[k]; });
+      openModal("lbSettingsModal");
+    }
+    function resetLbSettings() { appState.settings.leaderboard = JSON.parse(JSON.stringify(LB_DEFAULT)); ui.lbPeriod = null; saveState(); closeModal("lbSettingsModal"); renderLeaderboard(); showToast("تمت إعادة الإعدادات الافتراضية"); }
+    function saveLbSettings() {
+      if (!canWrite()) return;
+      const w = {}; Object.keys(LB_DEFAULT.weights).forEach(k => { const v = parseFloat(document.getElementById("lbW_" + k).value); w[k] = isFinite(v) ? Math.max(-100, Math.min(100, v)) : LB_DEFAULT.weights[k]; });
+      appState.settings.leaderboard = { period: document.getElementById("lbSetPeriod").value, mode: document.getElementById("lbSetMode").value, weights: w };
+      ui.lbPeriod = null; saveState(); closeModal("lbSettingsModal"); renderLeaderboard(); showToast("تم حفظ إعدادات الترتيب");
+    }
+
+    // ---- Leaderboard ----
+    function computeLeaderboard(students) {
+      return students.map(s => {
+        normStudent(s);
+        const rows = []; let total = 0;
+        s.plans.forEach(p => p.rows.forEach(r => { total++; if (r.grade) rows.push({ d: r.date || "", g: r.grade, m: Number(r.memErr) || 0, t: Number(r.tajErr) || 0, k: r.type || "" }); }));
+        return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total };
+      });
+    }
+    function scoreEntry(x, lb, start) {
+      const w = lb.weights, inP = d => !start || (d || "") >= start;
+      let pts, hifz = 0, review = 0, excellent = 0, errors = 0;
+      if (Array.isArray(x.rows)) {
+        x.rows.filter(r => inP(r.d)).forEach(r => {
+          if (String(r.k).includes("مراجعة")) review++; else hifz++;
+          if (r.g === "ممتاز") excellent++;
+          errors += (Number(r.m) || 0) + (Number(r.t) || 0);
+        });
+      } else { hifz = Number(x.done) || 0; excellent = Number(x.excellent) || 0; errors = (Number(x.memErr) || 0) + (Number(x.tajErr) || 0); }   // سيرفر قديم
+      pts = start ? (x.pointsLog || []).filter(l => inP(l.d)).reduce((a, l) => a + (Number(l.v) || 0), 0) : (Number(x.points) || 0);
+      const streak = start ? 0 : (Number(x.streak) || 0), badges = start ? 0 : (Array.isArray(x.badges) ? x.badges.length : 0), done = hifz + review;
+      const overall = w.points * pts + w.hifz * hifz + w.review * review + w.excellent * excellent + w.streak * streak + w.badge * badges - w.error * errors;
+      return { pts, hifz, review, done, excellent, errors, streak, badges, pct: x.total ? Math.round((Array.isArray(x.rows) ? x.rows.length : (Number(x.done) || 0)) / x.total * 100) : 0,
+        overall: Math.round(overall * 10) / 10 };
+    }
+    function renderLeaderboard() {
+      const lb = getLb(), period = PERIOD_LABELS[ui.lbPeriod] ? ui.lbPeriod : lb.period, start = periodStart(period);
+      const me = isStudentSession() ? activeAccountCreds.studentId : null;
+      const src = isStudentSession() ? serverLeaderboard : computeLeaderboard(appState.students);
+      const metric = { overall: r => r.overall, points: r => r.pts, progress: r => r.done, streak: r => r.streak, errors: r => r.errors };
+      const unit = { overall: "نتيجة", points: "نقطة", progress: "مقطع", streak: "🔥", errors: "خطأ" };
+      const rows = src.map(x => ({ ...x, ...scoreEntry(x, lb, start) }));
+      rows.sort((a, b) => lb.mode === "errors" ? (a.errors - b.errors || b.done - a.done) : (metric[lb.mode](b) - metric[lb.mode](a) || b.overall - a.overall)
+        || b.excellent - a.excellent || String(a.name).localeCompare(String(b.name), "ar"));
+      document.getElementById("lbDesc").textContent = "المعيار: " + MODE_LABELS[lb.mode] + " — الفترة: " + PERIOD_LABELS[period] + (start && lb.mode !== "overall" ? "" : "");
+      document.getElementById("lbPeriodChips").innerHTML = Object.keys(PERIOD_LABELS).map(k => `<button onclick="setLbPeriod('${k}')" class="min-h-[36px] px-3 rounded-xl text-xs font-bold border ${k === period ? "bg-emerald-800 text-white border-emerald-800" : "bg-white text-slate-600 border-slate-300"}">${PERIOD_LABELS[k]}</button>`).join("");
+      const pod = document.getElementById("leaderboardPodium"), list = document.getElementById("leaderboardList");
+      if (!rows.length) {
+        pod.innerHTML = "";
+        list.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا يوجد طلاب بعد</div>`;
+        return;
+      }
+      const icons = x => { const defs = BADGES.concat(x.customBadges || []); return (Array.isArray(x.badges) ? x.badges : []).map(id => (defs.find(b => b.id === id) || {}).icon || "").join(""); };
+      const sub = x => `إنجاز ${x.pct}% • ممتاز ${x.excellent} • أخطاء ${x.errors} • نقاط ${x.pts}${x.streak ? " • 🔥" + x.streak : ""} ${esc(icons(x))}`;
+      const medals = ["🥇", "🥈", "🥉"];
+      const bg = ["bg-gradient-to-b from-amber-200 to-amber-400 border-amber-500", "bg-gradient-to-b from-slate-200 to-slate-300 border-slate-400", "bg-gradient-to-b from-orange-200 to-orange-300 border-orange-400"];
+      const pad = ["py-6 sm:py-8", "py-4 sm:py-5", "py-3 sm:py-4"];
+      const top = rows.slice(0, 3);
+      const order = top.length === 3 ? [1, 0, 2] : top.map((_, i) => i);   // الثاني — الأول — الثالث
+      pod.innerHTML = order.map(i => {
+        const x = top[i];
+        return `<div class="flex-1 max-w-[220px] ${bg[i]} border-2 rounded-2xl ${pad[i]} px-2 text-center shadow-sm ${me === x.id ? "ring-4 ring-emerald-500" : ""}">
+          <div class="text-3xl sm:text-4xl">${medals[i]}</div>
+          <div class="font-extrabold text-slate-900 text-sm sm:text-base mt-1 break-words">${esc(x.name)}</div>
+          ${isAssistantToday(x) ? `<div class="mt-1">${ASSIST_BADGE}</div>` : ""}
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">${metric[lb.mode](x)} <span class="text-sm">${unit[lb.mode]}</span></div>
+          <div class="text-[11px] text-slate-700 mt-1">${sub(x)}</div></div>`;
+      }).join("");
+      list.innerHTML = rows.slice(3).map((x, k) => `<div class="bg-white border ${me === x.id ? "border-emerald-500 ring-2 ring-emerald-300" : "border-slate-200"} rounded-2xl p-3 flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-full bg-emerald-900 text-white font-extrabold text-sm flex items-center justify-center">${k + 4}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm text-slate-800">${esc(x.name)}</span>${isAssistantToday(x) ? ASSIST_BADGE : ""}</div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${x.pct}%"></div></div>
+            <div class="text-[11px] text-slate-500 mt-1">${sub(x)}</div>
+          </div>
+          <div class="shrink-0 text-center"><div class="text-lg font-extrabold text-sky-700">${metric[lb.mode](x)}</div><div class="text-[10px] font-bold text-slate-400">${unit[lb.mode]}</div></div></div>`).join("");
+    }
+
+
+    // ---- Student login accounts (teacher only, cloud only) ----
+    let acctStudentId = null, acctCache = {};
+    async function openStudentAccountModal() {
+      const s = getStudent(); if (!s) return;
+      if (mode !== "cloud" || isStudentSession()) { showToast("حسابات الطلاب تتطلب الدخول السحابي كمعلم", true); return; }
+      acctStudentId = s.id;
+      document.getElementById("acctStudentName").textContent = s.name;
+      document.getElementById("acctUsername").value = "";
+      document.getElementById("acctPassword").value = "";
+      document.getElementById("acctExisting").textContent = "جاري التحميل...";
+      document.getElementById("btnDeleteAcct").classList.add("hidden");
+      openModal("studentAccountModal");
+      try {
+        const r = await callQuranApi({ action: "list_students", username: activeAccountCreds.username, token: activeAccountCreds.token });
+        acctCache = {}; (r.accounts || []).forEach(a => { acctCache[a.student_id] = a.username; });
+        renderAcctExisting();
+      } catch (e) { document.getElementById("acctExisting").textContent = e.message || "تعذر تحميل الحسابات"; }
+    }
+    function renderAcctExisting(extra) {
+      const u = acctCache[acctStudentId];
+      document.getElementById("acctExisting").innerHTML = (u
+        ? `الحساب الحالي: <strong dir="ltr" class="text-emerald-900">${esc(u)}</strong>`
+        : "لا يوجد حساب دخول لهذا الطالب بعد.") + (extra ? `<div class="mt-1.5 font-bold text-emerald-800">${extra}</div>` : "");
+      document.getElementById("btnDeleteAcct").classList.toggle("hidden", !u);
+    }
+    function genStudentPassword() {
+      const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      const arr = new Uint32Array(8); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(arr) : arr.forEach((_, i) => { arr[i] = Math.floor(Math.random() * 1e9); });
+      document.getElementById("acctPassword").value = Array.from(arr, n => chars[n % chars.length]).join("");
+    }
+    async function saveStudentAccount() {
+      const username = document.getElementById("acctUsername").value.trim();
+      const password = document.getElementById("acctPassword").value;
+      if (!/^[A-Za-z0-9_.@-]{3,50}$/.test(username)) { showToast("اسم المستخدم: 3-50 حرفاً إنجليزياً أو أرقاماً", true); return; }
+      if (password.length < 6) { showToast("كلمة المرور 6 أحرف على الأقل", true); return; }
+      try {
+        await callQuranApi({ action: "create_student", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: acctStudentId, studentUsername: username, studentPassword: password });
+        acctCache[acctStudentId] = username;
+        renderAcctExisting(`تم الحفظ — سلّم الطالب: ${esc(username)} / ${esc(password)}`);
+        showToast("تم إنشاء حساب الطالب");
+      } catch (e) { showToast(e.message || "تعذر إنشاء الحساب", true); }
+    }
+    function deleteStudentAccount() {
+      if (!acctCache[acctStudentId]) return;
+      askConfirm("حذف حساب الطالب", "سيفقد الطالب قدرته على الدخول. بيانات تسميعه لن تتأثر. هل أنت متأكد؟", async () => {
+        try {
+          await callQuranApi({ action: "delete_student", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: acctStudentId });
+          delete acctCache[acctStudentId]; renderAcctExisting(); showToast("تم حذف الحساب");
+        } catch (e) { showToast(e.message || "تعذر الحذف", true); }
+      });
     }
 
     // =========================================================================
@@ -1156,32 +1751,34 @@
     // 12. INIT
     // =========================================================================
     function renderAll() {
+      (appState.students || []).forEach(normStudent);
       renderHeader();
       renderStudentLists();
       renderWorkspace();
       populateQuickStudents();
       if (ui.view === "quickLog") renderQuickLog();
+      if (ui.view === "leaderboard") renderLeaderboard();
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "backupModal"].forEach(closeModal);
+        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "lbSettingsModal", "backupModal", "supabaseCfgModal", "studentAccountModal"].forEach(closeModal);
         toggleMobileStudentDrawer(false);
       }
     });
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("quickLogDateFilter").value = todayStr();
-      setSyncStatus("saved");
+      setSyncStatus("local");
       try {
         const sess = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
-        if (sess && sess.username && sess.token) {
-          const { data } = await callQuranApi({ action: "resume", username: sess.username, token: sess.token });
-          activeAccountCreds = { username: sess.username, token: sess.token };
-          await onAuthenticated(data);
+        if (sess && sess.local) {
+          await enterLocalMode();
+        } else if (sess && sess.username && sess.token) {
+          const r = await callQuranApi({ action: "resume", username: sess.username, token: sess.token });
+          mode = "cloud"; activeAccountCreds = { username: sess.username, token: sess.token, role: r.role || "teacher", studentId: r.student_id || null };
+          try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}
+          await onAuthenticated(r.data);
         }
-      } catch (e) {
-        activeAccountCreds = null;
-        try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (err) {}
-      }
+      } catch (e) { mode = null; activeAccountCreds = null; applyRoleUI(); }
     });
   </script>
 </body>

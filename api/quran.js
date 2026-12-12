@@ -1,7 +1,11 @@
 // api/quran.js — Vercel Serverless Function (CommonJS)
-// Environment variables (Vercel → Settings → Environment Variables):
-//   SUPABASE_URL
-//   SUPABASE_SERVICE_ROLE_KEY   (recommended)  or  SUPABASE_ANON_KEY
+// الواجهة لا تصل لقاعدة البيانات مباشرة؛ كل الطلبات تمر من هنا إلى دوال RPC (service_role فقط).
+// بنية الاستجابة:
+//   login  → { token, role, student_id, data }
+//   resume → { role, student_id, data }
+//   save / logout → { ok: true }            (الطالب: 403 للقراءة فقط)
+//   list_students → { accounts: [...] }  |  create_student / delete_student → { ok: true }
+// Environment variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (أو SUPABASE_ANON_KEY)
 const { createClient } = require("@supabase/supabase-js");
 
 let client = null;
@@ -30,26 +34,42 @@ async function readBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+const STUDENT_USER_RE = /^[A-Za-z0-9_.@-]{3,50}$/;
+
+// يحوّل حالة دوال الإدارة إلى استجابة HTTP؛ يعيد true إن كانت ok
+function sendStatus(res, status) {
+  const map = {
+    invalid:    [401, "انتهت الجلسة، سجّل الدخول من جديد"],
+    forbidden:  [403, "هذه العملية للمعلم فقط"],
+    exists:     [409, "اسم المستخدم مستخدم مسبقاً، اختر اسماً آخر"],
+    no_student: [404, "الطالب غير موجود في السجل السحابي بعد، انتظر ثانية حتى تتم المزامنة ثم أعد المحاولة"],
+    bad_input:  [400, "بيانات غير صالحة (اسم مستخدم 3-50 حرفاً إنجليزياً/أرقاماً، وكلمة مرور 6 أحرف على الأقل)"]
+  };
+  const m = map[status];
+  if (!m) { res.status(500).json({ error: "استجابة غير متوقعة من قاعدة البيانات" }); return false; }
+  res.status(m[0]).json({ error: m[1] });
+  return false;
+}
+
 module.exports = async function handler(req, res) {
   setCors(res);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const sb = getClient();
-  if (!sb) {
-    return res.status(500).json({ error: "متغيرات البيئة SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY غير مضبوطة في Vercel" });
-  }
+  if (!sb) return res.status(500).json({ error: "متغيرات البيئة SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY غير مضبوطة في Vercel" });
 
   let body;
   try { body = await readBody(req); }
   catch (e) { return res.status(400).json({ error: "طلب غير صالح" }); }
 
-  const { action, username, password, token, data } = body || {};
+  const { action, username, password, token, data, studentUsername, studentPassword, studentId } = body || {};
   if (typeof username !== "string" || !username.trim() || username.length > 100) {
     return res.status(400).json({ error: "اسم المستخدم مطلوب" });
   }
   const user = username.trim();
-  const needToken = () => typeof token === "string" && token.length >= 32 && token.length <= 200;
+  const tokenOk = typeof token === "string" && token.length >= 32 && token.length <= 200;
+  const dbErr = () => res.status(500).json({ error: "خطأ في قاعدة البيانات" });
 
   try {
     if (action === "login") {
@@ -57,35 +77,66 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: "كلمة المرور مطلوبة" });
       }
       const { data: out, error } = await sb.rpc("login_quran_account", { p_username: user, p_password: password });
-      if (error) return res.status(500).json({ error: "خطأ في قاعدة البيانات" });
+      if (error) return dbErr();
       if (!out || !out.ok) {
         if (out && out.locked) return res.status(429).json({ error: "تم قفل الحساب مؤقتاً بعد محاولات خاطئة. حاول بعد 15 دقيقة" });
         return res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
       }
-      return res.status(200).json({ token: out.token, data: out.data || {} });
+      return res.status(200).json({ token: out.token, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
     }
 
+    if (!tokenOk) return res.status(401).json({ error: "جلسة غير صالحة" });
+
     if (action === "resume") {
-      if (!needToken()) return res.status(401).json({ error: "جلسة غير صالحة" });
       const { data: out, error } = await sb.rpc("resume_quran_session", { p_username: user, p_token: token });
-      if (error) return res.status(500).json({ error: "خطأ في قاعدة البيانات" });
-      if (out === null || out === undefined) return res.status(401).json({ error: "انتهت الجلسة" });
-      return res.status(200).json({ data: out });
+      if (error) return dbErr();
+      if (!out) return res.status(401).json({ error: "انتهت الجلسة" });
+      return res.status(200).json({ role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
     }
 
     if (action === "save") {
-      if (!needToken()) return res.status(401).json({ error: "جلسة غير صالحة" });
       if (!data || typeof data !== "object" || !Array.isArray(data.students)) {
         return res.status(400).json({ error: "بيانات الحفظ غير صالحة" });
       }
-      const { data: ok, error } = await sb.rpc("save_quran_account", { p_username: user, p_token: token, p_data: data });
-      if (error) return res.status(500).json({ error: "خطأ في قاعدة البيانات" });
-      if (ok !== true) return res.status(401).json({ error: "انتهت الجلسة، سجّل الدخول من جديد" });
-      return res.status(200).json({ ok: true });
+      const { data: st, error } = await sb.rpc("save_quran_account", { p_username: user, p_token: token, p_data: data });
+      if (error) return dbErr();
+      if (st === "ok") return res.status(200).json({ ok: true });
+      if (st === "forbidden") return res.status(403).json({ error: "حساب الطالب للقراءة فقط" });
+      return sendStatus(res, st);
     }
 
     if (action === "logout") {
-      if (needToken()) await sb.rpc("logout_quran_account", { p_username: user, p_token: token });
+      await sb.rpc("logout_quran_account", { p_username: user, p_token: token });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "list_students") {
+      const { data: out, error } = await sb.rpc("list_student_accounts", { p_username: user, p_token: token });
+      if (error) return dbErr();
+      if (!out || out.status !== "ok") return sendStatus(res, out && out.status);
+      return res.status(200).json({ accounts: out.accounts || [] });
+    }
+
+    if (action === "create_student") {
+      if (typeof studentUsername !== "string" || !STUDENT_USER_RE.test(studentUsername) ||
+          typeof studentPassword !== "string" || studentPassword.length < 6 || studentPassword.length > 100 ||
+          typeof studentId !== "string" || !studentId || studentId.length > 100) {
+        return sendStatus(res, "bad_input");
+      }
+      const { data: out, error } = await sb.rpc("create_student_account", {
+        p_username: user, p_token: token,
+        p_student_username: studentUsername, p_student_password: studentPassword, p_student_id: studentId
+      });
+      if (error) return dbErr();
+      if (!out || out.status !== "ok") return sendStatus(res, out && out.status);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "delete_student") {
+      if (typeof studentId !== "string" || !studentId || studentId.length > 100) return sendStatus(res, "bad_input");
+      const { data: out, error } = await sb.rpc("delete_student_account", { p_username: user, p_token: token, p_student_id: studentId });
+      if (error) return dbErr();
+      if (!out || out.status !== "ok") return sendStatus(res, out && out.status);
       return res.status(200).json({ ok: true });
     }
 
