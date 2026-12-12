@@ -46,6 +46,287 @@
       th { background-color: #1e463a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       input, select { border: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; padding: 0 !important; }
     }
+  
+
+  /* ==========================================================
+     QURAN CIRCLE — PREMIUM UI LAYER
+     Visual-only overrides: keep every existing ID, class hook,
+     inline event handler, and application script untouched.
+     ========================================================== */
+  :root {
+    --q-emerald: #075b46;
+    --q-emerald-deep: #063d32;
+    --q-emerald-dark: #042f28;
+    --q-emerald-soft: #eaf4ef;
+    --q-gold: #c99a45;
+    --q-gold-soft: #fbf2df;
+    --q-paper: #fbfaf5;
+    --q-ink: #20332e;
+    --q-muted: #71817b;
+    --q-line: #e4eae5;
+    --q-shadow: 0 12px 34px rgba(21, 54, 43, .07);
+    --q-shadow-lg: 0 24px 70px rgba(3, 35, 29, .18);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(ellipse at 85% 0%, rgba(214, 187, 126, .10), transparent 34%),
+                linear-gradient(180deg, #f8f8f3 0%, #f1f4ef 100%);
+    color: var(--q-ink);
+    letter-spacing: -.012em;
+  }
+  body::selection { background: #cde5d8; color: var(--q-emerald-dark); }
+  ::-webkit-scrollbar-thumb { background: #b8c9bf; }
+  ::-webkit-scrollbar-thumb:hover { background: #8eaa9b; }
+
+  /* Login portal */
+  #authGateScreen {
+    background:
+      radial-gradient(circle at 15% 18%, rgba(218, 176, 91, .18), transparent 27%),
+      radial-gradient(circle at 88% 82%, rgba(39, 133, 101, .25), transparent 30%),
+      linear-gradient(135deg, #032f28 0%, #075440 48%, #102d2a 100%) !important;
+  }
+  #authGateScreen::before, #authGateScreen::after {
+    content: ""; position: fixed; width: 300px; height: 300px; pointer-events: none;
+    border: 1px solid rgba(231, 199, 133, .16); transform: rotate(45deg); border-radius: 42px;
+  }
+  #authGateScreen::before { top: -190px; right: -110px; box-shadow: 0 0 0 18px rgba(231,199,133,.025), 0 0 0 38px rgba(231,199,133,.02); }
+  #authGateScreen::after { bottom: -220px; left: -120px; box-shadow: 0 0 0 18px rgba(231,199,133,.025), 0 0 0 38px rgba(231,199,133,.02); }
+  #authGateScreen > div {
+    position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.72) !important;
+    border-radius: 30px !important; background: rgba(255,255,252,.97) !important;
+    box-shadow: 0 30px 90px rgba(0,0,0,.30) !important;
+  }
+  #authGateScreen > div::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 5px;
+    background: linear-gradient(90deg, #a8792f, #e4c47e, #0c7658, #e4c47e, #a8792f);
+  }
+  #authGateScreen .w-16.h-16 { width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(145deg,#0b7054,#04392f) !important; color: #f1d18d !important; box-shadow: 0 12px 26px rgba(5,75,56,.25) !important; }
+  #authGateScreen h1 { color: #073e32 !important; }
+  #authGateScreen input { background: #fbfcfa; border-color: #dce7df; min-height: 50px; }
+  #authGateScreen input:focus { border-color: #13805d; box-shadow: 0 0 0 4px rgba(19,128,93,.11); }
+  #loginSubmitBtn { background: linear-gradient(110deg,#0b7657,#064333) !important; box-shadow: 0 10px 22px rgba(6,83,59,.2) !important; }
+  #loginSubmitBtn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  /* Header and navigation */
+  header.bg-emerald-900 {
+    background: linear-gradient(105deg, #04382f 0%, #075541 55%, #064333 100%) !important;
+    box-shadow: 0 8px 26px rgba(3,45,35,.17) !important;
+    border-bottom: 1px solid rgba(229,196,125,.22);
+  }
+  header .bg-emerald-800 { background-color: rgba(255,255,255,.09) !important; }
+  header button { transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+  header button:hover { box-shadow: 0 5px 14px rgba(0,0,0,.12); }
+  #syncBadge { border: 1px solid rgba(220,245,231,.16); background: rgba(255,255,255,.10) !important; }
+  nav.md\:hidden {
+    background: rgba(255,255,252,.96) !important; border-top: 1px solid #e4eae5 !important;
+    box-shadow: 0 -10px 32px rgba(27,57,45,.09) !important; backdrop-filter: blur(18px);
+    padding-bottom: env(safe-area-inset-bottom); height: calc(68px + env(safe-area-inset-bottom));
+  }
+  nav.md\:hidden button { min-width: 0; transition: color .2s ease, background .2s ease; }
+  nav.md\:hidden button i { transition: transform .2s ease; }
+  nav.md\:hidden button:active i { transform: scale(.9); }
+
+  /* Common surfaces and cards */
+  main { padding-top: 1.5rem; padding-bottom: 2rem; }
+  #studentSidebar, #studentWorkspace > div, #pointsCard, #badgesCard,
+  #viewQuickLog > div, #viewBadges > div:first-child, #viewLeaderboard > div:first-child,
+  .desktop-table-view, #mobilePlanCardsContainer > *, #mobileQuickLogCards > *,
+  #leaderboardList > *, #badgesPageBody > section > div > * {
+    box-shadow: var(--q-shadow); border-color: var(--q-line) !important;
+  }
+  #studentSidebar, #pointsCard, #badgesCard, .desktop-table-view,
+  #mobilePlanCardsContainer > *, #mobileQuickLogCards > *, #leaderboardList > * {
+    border-radius: 20px !important;
+  }
+  #studentSidebar { background: #fff; }
+  #studentSidebar > div:first-child { background: linear-gradient(115deg,#063d32,#087052) !important; }
+  #studentSidebar input, #mobileStudentDrawer input { background: #f8faf8; }
+  #studentListContainer > *, #mobileDrawerStudentList > * { transition: background .18s ease; }
+  #studentListContainer > *:hover, #mobileDrawerStudentList > *:hover { background: #f1f7f3; }
+  #studentWorkspace > div:first-child, #viewQuickLog > div:first-child,
+  #viewBadges > div:first-child, #viewLeaderboard > div:first-child {
+    position: relative; overflow: hidden; background: linear-gradient(135deg,#fffef9 0%,#f5f8f1 100%) !important;
+    border: 1px solid #dce8dd !important; border-radius: 23px !important;
+  }
+  #studentWorkspace > div:first-child::after, #viewQuickLog > div:first-child::after,
+  #viewBadges > div:first-child::after, #viewLeaderboard > div:first-child::after {
+    content: ""; position: absolute; width: 170px; height: 170px; border-radius: 50%;
+    border: 1px solid rgba(188,145,65,.13); left: -85px; top: -105px; pointer-events: none;
+    box-shadow: 0 0 0 15px rgba(188,145,65,.035), 0 0 0 31px rgba(188,145,65,.025);
+  }
+  #activePlanTitle, #viewQuickLog h2, #viewBadges h2, #viewLeaderboard h2 { color: #064333 !important; }
+
+  /* KPI dashboard */
+  #studentWorkspace .grid.grid-cols-2.sm\:grid-cols-5 > div {
+    position: relative; min-height: 88px; padding: 13px !important; border-radius: 16px !important;
+    background: linear-gradient(150deg,#fff 0%,#f9fbf8 100%) !important;
+    border: 1px solid #e5ece6 !important; box-shadow: 0 5px 16px rgba(22,55,43,.045);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  #studentWorkspace .grid.grid-cols-2.sm\:grid-cols-5 > div:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(22,55,43,.08); }
+  #studentWorkspace .grid.grid-cols-2.sm\:grid-cols-5 > div > div:first-child { color: #71817a; }
+  #statCompletionPct, #statPoints { color: #087354 !important; }
+  #statMemErrors { color: #c34f4f !important; }
+  #statTajErrors { color: #b37b26 !important; }
+  #statProgressBar { background: linear-gradient(90deg,#0b7657,#51a77c) !important; }
+  #pointsCard { background: linear-gradient(120deg,#fff 0%,#fffaf0 100%) !important; }
+  #badgesCard { background: linear-gradient(120deg,#fff 0%,#fff9ef 100%) !important; }
+
+  /* Inputs and buttons */
+  input:not([type="radio"]):not([type="checkbox"]), select, textarea {
+    border-color: #dce5df; border-radius: 12px; color: #243b33; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  input:not([type="radio"]):not([type="checkbox"]):focus, select:focus, textarea:focus {
+    outline: none; border-color: #16815f !important; box-shadow: 0 0 0 3px rgba(22,129,95,.10);
+  }
+  input::placeholder, textarea::placeholder { color: #9aa9a1; }
+  button { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled) { transition: transform .16s ease, filter .16s ease, box-shadow .16s ease; }
+  button:not(:disabled):active { transform: translateY(1px) scale(.985); }
+  button.bg-emerald-700, button.bg-emerald-800, #loginSubmitBtn {
+    background-image: linear-gradient(110deg,#0b7657,#07513d) !important;
+    box-shadow: 0 5px 13px rgba(5,91,64,.13);
+  }
+  button.bg-emerald-700:hover, button.bg-emerald-800:hover { filter: brightness(1.07); }
+  button.bg-amber-500 { background-image: linear-gradient(110deg,#e4bd70,#c9983e) !important; }
+
+  /* Plan tables */
+  .desktop-table-view { border: 1px solid #dfe8e1 !important; background: #fff; }
+  .desktop-table-view thead tr { background: linear-gradient(100deg,#064333,#0b7052) !important; }
+  .desktop-table-view thead th { border-color: rgba(255,255,255,.13) !important; letter-spacing: .01em; }
+  .desktop-table-view tbody tr { transition: background .15s ease; }
+  .desktop-table-view tbody tr:nth-child(even) { background: #fafcf9; }
+  .desktop-table-view tbody tr:hover { background: #eff7f1; }
+  .desktop-table-view td { border-color: #e8eee9; }
+  #studentJuzTabs > *, #lbPeriodChips > * { white-space: nowrap; }
+  #studentJuzTabs button { border-radius: 12px; }
+  #mobilePlanCardsContainer > *, #mobileQuickLogCards > * { padding: 15px !important; background: #fff; border: 1px solid #e3ebe5 !important; }
+  #mobilePlanCardsContainer button, #mobileQuickLogCards button { min-height: 42px; }
+
+  /* Leaderboard podium */
+  #leaderboardPodium { align-items: end; gap: clamp(8px,2vw,20px); padding: 12px 4px 5px; }
+  #leaderboardPodium > div {
+    position: relative; overflow: hidden; border-radius: 22px 22px 15px 15px !important;
+    border: 1px solid rgba(162,128,64,.28) !important;
+    box-shadow: 0 13px 28px rgba(47,56,39,.12) !important;
+    background-image: linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,255,255,.08)) !important;
+  }
+  #leaderboardPodium > div:first-child { }
+  #leaderboardPodium > div::after { content: ""; position: absolute; width: 110px; height: 110px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; top: -72px; right: -40px; pointer-events: none; }
+  #leaderboardPodium > div:nth-child(2) { transform: translateY(-8px); }
+  #leaderboardPodium > div .text-3xl { filter: drop-shadow(0 3px 2px rgba(90,65,22,.15)); }
+  #leaderboardList > div { background: linear-gradient(110deg,#fff,#fbfcfa); transition: transform .18s ease, box-shadow .18s ease; }
+  #leaderboardList > div:hover { transform: translateX(-3px); box-shadow: 0 12px 25px rgba(22,55,43,.09); }
+
+  /* Badge gallery */
+  #badgesPageBody > section > h3 { display: flex; align-items: center; gap: 9px; }
+  #badgesPageBody > section > h3::before { content: ""; display: inline-block; width: 5px; height: 20px; border-radius: 8px; background: linear-gradient(#d8b36d,#a87b32); }
+  #badgesPageBody > section > div > div {
+    position: relative; overflow: hidden; border-radius: 19px !important;
+    box-shadow: 0 7px 20px rgba(31,54,42,.055); transition: transform .2s ease, box-shadow .2s ease;
+  }
+  #badgesPageBody > section > div > div:hover { transform: translateY(-3px); box-shadow: 0 14px 27px rgba(31,54,42,.10); }
+  #badgesPageBody > section > div > div.grayscale { filter: saturate(.55); background: linear-gradient(145deg,#f8faf8,#eef1ed) !important; }
+  #badgesPageBody > section > div > div:not(.grayscale) { border-color: rgba(193,155,83,.38) !important; }
+
+  /* Modals */
+  [id$="Modal"], #confirmDialog {
+    background: rgba(9,28,24,.66) !important; backdrop-filter: blur(7px);
+  }
+  [id$="Modal"] > div, #confirmDialog > div {
+    border: 1px solid rgba(255,255,255,.78) !important; border-radius: 23px !important;
+    box-shadow: var(--q-shadow-lg) !important; background: #fffefa !important;
+  }
+  [id$="Modal"] h3, #confirmDialog h3 { color: #153e32 !important; }
+  [id$="Modal"] > div > div:first-child { border-color: #e7ece6 !important; }
+  [id$="Modal"] button.w-9 { background: #f0f4f0 !important; color: #60756b !important; }
+  [id$="Modal"] button.w-9:hover { background: #e4eee7 !important; color: #075b46 !important; }
+  #juzMetaPreview, #acctExisting { border-radius: 14px !important; }
+  #toastNotification { box-shadow: 0 14px 36px rgba(2,40,30,.25) !important; }
+
+  /* Drawer and storage notice */
+  #mobileStudentDrawer { box-shadow: -18px 0 50px rgba(0,0,0,.18) !important; }
+  #mobileStudentDrawer > div:first-child { background: linear-gradient(110deg,#063d32,#087052) !important; }
+  #storageWarningBanner { background: linear-gradient(90deg,#f2d28d,#e7bd65) !important; }
+
+  @media (min-width: 768px) {
+    main { padding-top: 1.75rem; }
+    #studentWorkspace { gap: 1.15rem; }
+    #studentSidebar { top: 94px; }
+    #leaderboardPodium { max-width: 900px; margin-inline: auto; }
+  }
+  @media (max-width: 767px) {
+    body { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+    main { padding-top: 1rem; padding-inline: .8rem; }
+    header > div:first-child { padding-top: .65rem !important; padding-bottom: .65rem !important; }
+    header h1 { font-size: 1rem !important; line-height: 1.55 !important; }
+    #mobileStudentChips { scrollbar-width: none; }
+    #mobileStudentChips::-webkit-scrollbar { display: none; }
+    #studentWorkspace > div:first-child, #viewQuickLog > div:first-child,
+    #viewBadges > div:first-child, #viewLeaderboard > div:first-child { border-radius: 18px !important; }
+    #studentWorkspace .grid.grid-cols-2.sm\:grid-cols-5 { gap: 8px !important; }
+    #studentWorkspace .grid.grid-cols-2.sm\:grid-cols-5 > div { min-height: 78px; padding: 10px !important; }
+    #leaderboardPodium { gap: 7px; }
+    #leaderboardPodium > div { min-width: 0; padding-inline: 7px !important; border-radius: 17px 17px 12px 12px !important; }
+    #leaderboardPodium > div .text-3xl { font-size: 1.8rem; }
+    #leaderboardPodium > div .text-sm { font-size: .72rem; }
+    #leaderboardPodium > div .text-xl { font-size: 1rem; }
+    [id$="Modal"] { align-items: flex-end; padding: 0 !important; }
+    [id$="Modal"] > div { width: 100% !important; max-width: none !important; max-height: min(90dvh, 760px); overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important; }
+    #confirmDialog { align-items: center; padding: 1rem !important; }
+    #confirmDialog > div { border-radius: 22px !important; }
+    nav.md\:hidden { gap: 0; }
+    nav.md\:hidden button { padding-inline: 2px; }
+    nav.md\:hidden button span { font-size: 10px !important; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+  /* Preserve the original paper-friendly print layout without UI decoration. */
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    #authGateScreen, header, nav, #mobileStudentDrawer, #mobileStudentDrawerBackdrop { display: none !important; }
+    #studentWorkspace > div:first-child, #viewQuickLog > div:first-child,
+    #viewBadges > div:first-child, #viewLeaderboard > div:first-child { background: #fff !important; }
+    #studentWorkspace > div:first-child::after, #viewQuickLog > div:first-child::after,
+    #viewBadges > div:first-child::after, #viewLeaderboard > div:first-child::after { display: none !important; }
+    #pointsCard, #badgesCard, .desktop-table-view { box-shadow: none !important; }
+    #leaderboardPodium > div, #leaderboardList > div, #badgesPageBody > section > div > div { box-shadow: none !important; transform: none !important; }
+  }
+
+  /* ---------- Polish pass 2 ---------- */
+  :root { --q-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l6 10 11-3-3 11 10 6-10 6 3 11-11-3-6 10-6-10-11 3 3-11-10-6 10-6-3-11 11 3z' fill='none' stroke='%23c99a45' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E"); }
+  body { background-image: var(--q-pattern), radial-gradient(ellipse at 85% 0%, rgba(214,187,126,.12), transparent 34%), linear-gradient(180deg,#f8f8f3,#f1f4ef); background-attachment: fixed; }
+  #authGateScreen { background-image: var(--q-pattern), radial-gradient(circle at 15% 18%, rgba(218,176,91,.18), transparent 27%), radial-gradient(circle at 88% 82%, rgba(39,133,101,.25), transparent 30%), linear-gradient(135deg,#032f28,#075440 48%,#102d2a) !important; }
+  #authGateScreen > div { max-width: 26rem; padding-top: 2.25rem; }
+  #authGateScreen h1 { line-height: 1.5; }
+  #authGateScreen label { font-size: .8rem; color: #2f4a41; margin-bottom: .35rem; }
+  #authGateScreen input { border-radius: 14px; transition: border-color .2s, box-shadow .2s, background .2s; }
+  #authGateScreen input:focus { background: #fff; }
+  #loginSubmitBtn { min-height: 52px; border-radius: 14px; letter-spacing: 0; position: relative; overflow: hidden; border: 1px solid rgba(228,196,126,.35); }
+  #loginSubmitBtn i { color: #f1d18d; }
+  #loginSubmitBtn:active { transform: scale(.98); }
+  #loginSubmitBtn:disabled { opacity: .7; cursor: wait; }
+
+  /* Cards and surfaces */
+  #viewStudents .bg-white, #viewQuickLog .bg-white, #viewLeaderboard .bg-white, #viewBadges .bg-white { border-color: #e6ece7; border-radius: 20px; box-shadow: 0 1px 2px rgba(21,54,43,.04), 0 10px 28px rgba(21,54,43,.05); }
+  #pointsCard, #badgesCard { border-radius: 22px; }
+  button, a, input, select, textarea { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .15s ease; }
+  button:not(:disabled):active { transform: scale(.97); }
+  :focus-visible { outline: 2px solid #c99a45; outline-offset: 2px; }
+  input:focus, select:focus, textarea:focus { border-color: #13805d !important; box-shadow: 0 0 0 4px rgba(19,128,93,.12); outline: none; }
+
+  /* Modals */
+  [id$="Modal"] { backdrop-filter: blur(5px); background: rgba(4,35,29,.55) !important; }
+  [id$="Modal"] > div { border-radius: 26px 26px 0 0; border: 1px solid rgba(228,196,126,.25); box-shadow: var(--q-shadow-lg); }
+  @media (min-width: 640px) { [id$="Modal"] > div { border-radius: 26px; } }
+  [id$="Modal"] > div::before { content: ""; display: block; height: 4px; background: linear-gradient(90deg,#a8792f,#e4c47e,#0c7658,#e4c47e,#a8792f); border-radius: 26px 26px 0 0; position: sticky; top: 0; z-index: 2; }
+
+  /* Toast */
+  #toastNotification { border-radius: 16px; border: 1px solid rgba(228,196,126,.3); box-shadow: 0 14px 34px rgba(3,35,29,.3); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media print { body { background-image: none !important; } [id$="Modal"] { display: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -76,7 +357,7 @@
         </div>
         <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
         <button type="submit" id="loginSubmitBtn" class="w-full min-h-[48px] bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
-          <i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>
+          <i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>
         </button>
       </form>
 
@@ -676,7 +957,7 @@
     const IDB_NAME = "QuranTrackerDB";
     const IDB_STORE = "appStore";
 
-    let mode = null;                 // "cloud" | null (الدخول السحابي فقط)
+    let mode = null;                 // "cloud" | null (تسجيل الدخول فقط)
     let activeAccountCreds = null;   // {username,token} in cloud mode
     let cloudSyncTimer = null;
     let syncSeq = 0;
@@ -825,7 +1106,7 @@
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-cloud"></i><span>دخول سحابي</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>`;
       }
     }
 
@@ -1678,7 +1959,7 @@
     let acctStudentId = null, acctCache = {};
     async function openStudentAccountModal() {
       const s = getStudent(); if (!s) return;
-      if (mode !== "cloud" || isStudentSession()) { showToast("حسابات الطلاب تتطلب الدخول السحابي كمعلم", true); return; }
+      if (mode !== "cloud" || isStudentSession()) { showToast("حسابات الطلاب تتطلب تسجيل الدخول كمعلم", true); return; }
       acctStudentId = s.id;
       document.getElementById("acctStudentName").textContent = s.name;
       document.getElementById("acctUsername").value = "";
