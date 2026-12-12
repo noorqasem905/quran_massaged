@@ -56,7 +56,7 @@
       <div class="text-center mb-5">
         <div class="w-16 h-16 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center mx-auto mb-3 shadow-lg"><i class="fa-solid fa-book-quran text-3xl"></i></div>
         <h1 class="quran-title text-2xl sm:text-3xl font-bold text-emerald-950">سِجِلُّ مُتَابَعَةِ القُرْآنِ الكَرِيم</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">سجّل الدخول للمزامنة السحابية، أو ادخل بالوضع المحلي</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">سجّل الدخول بحساب المعلم أو الطالب للمتابعة</p>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
@@ -80,17 +80,6 @@
         </button>
       </form>
 
-      <div class="flex items-center gap-3 my-4"><div class="h-px bg-slate-200 flex-1"></div><span class="text-[11px] text-slate-400 font-bold">أو</span><div class="h-px bg-slate-200 flex-1"></div></div>
-
-      <button type="button" onclick="enterLocalMode()" class="w-full min-h-[46px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
-        <i class="fa-solid fa-laptop"></i><span>الدخول في الوضع المحلي (بدون سيرفر)</span>
-      </button>
-      <p class="text-[11px] text-slate-500 mt-2 text-center leading-relaxed">يُحفظ كل شيء في هذا المتصفح فقط. يمكنك أخذ نسخة احتياطية في أي وقت.</p>
-
-      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-halved"></i><span>المفاتيح محفوظة في الخادم</span></span>
-        <button type="button" onclick="openSupabaseCfgModal()" class="text-[11px] font-bold text-slate-600 hover:text-emerald-800 underline">إعدادات الربط المباشر بـ Supabase</button>
-      </div>
     </div>
   </div>
 
@@ -120,6 +109,7 @@
         <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span id="lblViewStudents">جداول الطلاب</span></button>
         <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
         <button id="btnViewLeaderboard" onclick="switchMainView('leaderboard')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-trophy"></i><span>لوحة التميز</span></button>
+        <button id="btnViewBadges" onclick="switchMainView('badges')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-award"></i><span>الشارات والأوسمة</span></button>
         <button onclick="refreshStudentData()" class="student-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition items-center justify-center gap-1.5 active:scale-95" title="تحديث البيانات"><i class="fa-solid fa-rotate"></i><span class="hidden sm:inline">تحديث</span></button>
         <button onclick="window.print()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span class="hidden sm:inline">طباعة</span></button>
         <button onclick="openBackupModal()" class="teacher-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="hidden xl:inline">نسخ احتياطي</span></button>
@@ -348,6 +338,24 @@
       <div id="mobileQuickLogCards" class="md:hidden mobile-cards-view space-y-2.5"></div>
     </div>
 
+
+    <!-- BADGES PAGE -->
+    <div id="viewBadges" class="hidden space-y-4 print-container">
+      <div class="bg-paper rounded-2xl border-2 border-emerald-900/20 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="quran-title text-xl sm:text-2xl font-bold text-emerald-950">الشارات والأوسمة 🏅</h2>
+            <p id="badgesSummary" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="teacher-only flex flex-wrap items-center gap-2 no-print">
+            <select id="badgesStudentSelect" onchange="ui.activeStudentId=this.value;renderBadges()" class="min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm font-bold"></select>
+            <button onclick="openCustomBadgeModal()" class="min-h-[44px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ إنشاء شارة مخصصة</button>
+          </div>
+        </div>
+      </div>
+      <div id="badgesPageBody" class="space-y-6"></div>
+    </div>
+
     <!-- LEADERBOARD -->
     <div id="viewLeaderboard" class="hidden space-y-4 print-container">
       <div class="bg-paper rounded-2xl border-2 border-emerald-900/20 p-4 sm:p-5 shadow-sm">
@@ -369,6 +377,7 @@
     <button id="bottomNavStudentPlan" onclick="switchMainView('students')" class="flex-1 flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700"><i class="fa-solid fa-table-list text-lg"></i><span class="text-[11px] font-bold">الجدول</span></button>
     <button id="bottomNavQuickLog" onclick="switchMainView('quickLog')" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-clipboard-check text-lg"></i><span class="text-[11px] font-bold">السجل السريع</span></button>
     <button id="bottomNavLeaderboard" onclick="switchMainView('leaderboard')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-trophy text-lg"></i><span class="text-[11px] font-bold">التصنيف</span></button>
+    <button id="bottomNavBadges" onclick="switchMainView('badges')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-award text-lg"></i><span class="text-[11px] font-bold">الشارات</span></button>
     <button onclick="openAddJuzModal()" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-circle-plus text-lg text-emerald-700"></i><span class="text-[11px] font-bold">إضافة جزء</span></button>
   </nav>
 
@@ -445,6 +454,30 @@
     </div>
   </div>
 
+
+
+  <!-- Modal: custom badge -->
+  <div id="customBadgeModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="font-bold text-lg text-slate-800">إنشاء شارة مخصصة</h3>
+        <button onclick="closeModal('customBadgeModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <input type="text" id="cbmName" maxlength="30" placeholder="اسم الشارة" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 text-base">
+        <input type="text" id="cbmDesc" maxlength="100" placeholder="وصف الشارة (اختياري)" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 text-base">
+        <div class="flex gap-2">
+          <input type="text" id="cbmIcon" maxlength="4" placeholder="🏅" class="w-20 min-h-[44px] border border-slate-300 rounded-xl px-2 text-center text-xl">
+          <select id="cbmColor" class="flex-1 min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white"><option value="amber">ذهبي</option><option value="emerald">أخضر</option><option value="sky">أزرق</option><option value="rose">وردي</option><option value="violet">بنفسجي</option><option value="orange">برتقالي</option></select>
+        </div>
+        <p class="text-[11px] text-slate-500">تُمنح الشارة للطالب المحدد حالياً فور الإنشاء، ويمكنك سحبها منه لاحقاً.</p>
+      </div>
+      <div class="flex justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
+        <button onclick="closeModal('customBadgeModal')" class="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
+        <button onclick="saveCustomBadgeModal()" class="min-h-[44px] px-5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">إنشاء ومنح</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: leaderboard settings -->
   <div id="lbSettingsModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
@@ -634,7 +667,7 @@
     }
 
     // =========================================================================
-    // 3. STATE, STORAGE, AUTH MODES (cloud via Vercel / direct Supabase / local)
+    // 3. STATE, STORAGE, AUTH MODES (cloud via Vercel / direct Supabase)
     // =========================================================================
     const API_ENDPOINT = "/api/quran";
     const SB_CFG_KEY = "quranTrackerSupabaseCfg_v1";
@@ -643,7 +676,7 @@
     const IDB_NAME = "QuranTrackerDB";
     const IDB_STORE = "appStore";
 
-    let mode = null;                 // "cloud" | "local" | null
+    let mode = null;                 // "cloud" | null (الدخول السحابي فقط)
     let activeAccountCreds = null;   // {username,token} in cloud mode
     let cloudSyncTimer = null;
     let syncSeq = 0;
@@ -727,7 +760,7 @@
         list_students: "list_student_accounts", create_student: "create_student_account", delete_student: "delete_student_account"
       };
       const cfg = getDirectSupabaseCfg();
-      if (!cfg) throw apiError("الخادم /api/quran غير متاح هنا. استخدم الوضع المحلي، أو أدخل إعدادات Supabase المباشرة.", 0);
+      if (!cfg) throw apiError("الخادم /api/quran غير متاح هنا. تأكد من نشر المشروع على Vercel وضبط متغيرات البيئة.", 0);
       if (!names[payload.action]) throw apiError("هذه الميزة تتطلب الخادم (Vercel)", 0);
       const bodies = {
         login:          () => ({ p_username: payload.username, p_password: payload.password }),
@@ -796,12 +829,6 @@
       }
     }
 
-    async function enterLocalMode() {
-      mode = "local"; activeAccountCreds = null;
-      try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ local: true })); } catch (e) {}
-      await onAuthenticated(null);
-    }
-
     function handleLogout() {
       clearTimeout(cloudSyncTimer);
       if (mode === "cloud" && activeAccountCreds) {
@@ -809,7 +836,7 @@
       }
       mode = null; activeAccountCreds = null; serverLeaderboard = [];
       try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
-      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. نورالدين" }, students: [] };
+      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
       ui.activeStudentId = null; ui.view = "students";
       applyRoleUI();
       document.getElementById("loginPasswordInput").value = "";
@@ -882,9 +909,6 @@
           appState = { settings: (cloudData && cloudData.settings) || appState.settings, students: [] };
         }
         setSyncStatus("saved");
-      } else {
-        await loadState();           // الوضع المحلي فقط
-        setSyncStatus("local");
       }
 
       ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
@@ -892,7 +916,7 @@
       renderAll();
       switchMainView("students");
       if (isStudentSession() && !appState.students.length) showToast("لا توجد بيانات مرتبطة بحسابك، تواصل مع معلمك", true);
-      else showToast(mode === "cloud" ? "أهلاً بك! تم تحميل السجلات من السحابة" : "تم الدخول في الوضع المحلي");
+      else showToast("أهلاً بك! تم تحميل السجلات من السحابة");
 
       if (offerLocal && offerLocal.students && offerLocal.students.length) {
         askConfirm("السحابة فارغة",
@@ -1048,7 +1072,7 @@
     function switchMainView(v) {
       if (isStudentSession() && v === "quickLog") v = "students";
       ui.view = v;
-      ["Students", "QuickLog", "Leaderboard"].forEach(n => {
+      ["Students", "QuickLog", "Leaderboard", "Badges"].forEach(n => {
         const key = n.charAt(0).toLowerCase() + n.slice(1);
         document.getElementById("view" + n).classList.toggle("hidden", v !== key);
       });
@@ -1058,13 +1082,16 @@
       document.getElementById("btnViewStudents").className = "hidden md:flex " + (v === "students" ? on : off);
       document.getElementById("btnViewQuickLog").className = "teacher-only hidden md:flex " + (v === "quickLog" ? on : off);
       document.getElementById("btnViewLeaderboard").className = "hidden md:flex " + (v === "leaderboard" ? on : off);
+      document.getElementById("btnViewBadges").className = "hidden md:flex " + (v === "badges" ? on : off);
       const bOn = "flex-1 flex flex-col items-center justify-center gap-1 text-emerald-800 bg-emerald-50/70 border-t-2 border-emerald-700";
       const bOff = "flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50";
       document.getElementById("bottomNavStudentPlan").className = v === "students" ? bOn : bOff;
       document.getElementById("bottomNavQuickLog").className = "teacher-only " + (v === "quickLog" ? bOn : bOff);
       document.getElementById("bottomNavLeaderboard").className = v === "leaderboard" ? bOn : bOff;
       if (v === "quickLog") { renderQuickLog(); populateQuickStudents(); }
+      document.getElementById("bottomNavBadges").className = v === "badges" ? bOn : bOff;
       if (v === "leaderboard") renderLeaderboard();
+      if (v === "badges") renderBadges();
     }
 
     // =========================================================================
@@ -1404,6 +1431,7 @@
       s.streak = Math.max(0, parseInt(s.streak, 10) || 0);
       if (!Array.isArray(s.badges)) s.badges = [];
       if (!Array.isArray(s.customBadges)) s.customBadges = [];
+      if (!Array.isArray(s.autoBadges)) s.autoBadges = [];
       if (!Array.isArray(s.pointsLog)) s.pointsLog = [];
       return s;
     }
@@ -1437,7 +1465,7 @@
     function renderBadgesPanel(s) {
       normStudent(s);
       document.getElementById("statStreak").textContent = s.streak;
-      const defs = badgeDefs(s), earned = defs.filter(b => s.badges.includes(b.id));
+      const defs = badgeDefs(s), earned = defs.filter(b => s.badges.includes(b.id)).concat(computeAutoBadges(s).filter(c => c.unlocked && c.id.indexOf("juz_") !== 0).map(c => ({ icon: c.icon, name: c.name, color: c.color })));
       document.getElementById("badgesEarned").innerHTML = (isAssistantToday(s) ? ASSIST_BADGE : "") + earned.map(badgeChip).join("")
         || `<span class="text-xs text-slate-400">لا توجد شارات بعد</span>`;
       if (isAssistantToday(s) && !earned.length) document.getElementById("badgesEarned").innerHTML = ASSIST_BADGE;
@@ -1445,6 +1473,106 @@
       document.getElementById("badgesToggles").innerHTML =
         `<button onclick="toggleAssistant(null)" class="min-h-[36px] px-3 rounded-xl border text-xs font-extrabold ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : off}">⭐ مساعد اليوم</button>` +
         defs.map(b => `<span class="inline-flex"><button onclick="toggleBadge('${esc(b.id)}')" class="min-h-[36px] px-3 ${b.custom ? "rounded-s-none rounded-e-xl" : "rounded-xl"} border text-xs font-extrabold ${s.badges.includes(b.id) ? on : off}">${esc(b.icon)} ${esc(b.name)}</button>${b.custom ? `<button onclick="removeCustomBadge('${esc(b.id)}')" title="حذف الشارة نهائياً" class="min-h-[36px] px-2 rounded-s-xl border border-s-0 border-slate-300 text-rose-600 text-xs bg-white">✕</button>` : ""}</span>`).join("");
+    }
+
+
+    // =========================================================================
+    // BADGES PAGE — الاحتساب التلقائي + المنح اليدوي
+    // =========================================================================
+    const CARD_COLORS = { amber: "border-amber-400 bg-amber-50", emerald: "border-emerald-400 bg-emerald-50", sky: "border-sky-400 bg-sky-50", rose: "border-rose-400 bg-rose-50", violet: "border-violet-400 bg-violet-50", orange: "border-orange-400 bg-orange-50", slate: "border-slate-400 bg-slate-100" };
+    const BAR_COLORS = { amber: "bg-amber-500", emerald: "bg-emerald-600", sky: "bg-sky-500", rose: "bg-rose-500", violet: "bg-violet-500", orange: "bg-orange-500", slate: "bg-slate-500" };
+    const MASTERY = [[1, "m1", "🥉", "بداية الإتقان", "orange"], [3, "m3", "🥈", "حافظ متقن", "slate"], [10, "m10", "🥇", "نجم الإتقان", "amber"], [20, "m20", "💎", "الماسي", "sky"]];
+    const JUZ_SERIES = [[1, "jc1", "📘", "إنجاز جزء واحد", "sky"], [3, "jc3", "📚", "إنجاز 3 أجزاء", "emerald"], [5, "jc5", "🏅", "إنجاز 5 أجزاء", "violet"], [30, "jc30", "👑", "ختم القرآن", "amber"]];
+    const STREAK_SERIES = [[7, "streak7", "🔥", "شعلة الحماس 7 أيام", "orange"], [30, "streak30", "🔥🔥", "شعلة الحماس 30 يوماً", "rose"]];
+    const MANUAL_BASE = [
+      { id: "fajr", icon: "🌅", name: "فارس الفجر", desc: "للمواظبة على صلاة الفجر والحضور المبكر", color: "sky" },
+      { id: "commit", icon: "🛡️", name: "نجم الالتزام", desc: "للانضباط وحسن الخلق في الحلقة", color: "emerald" },
+      { id: "flawless", icon: "💎", name: "تلاوة بلا أخطاء", desc: "منحة يدوية للتسميع المتقن", color: "violet" }
+    ];
+    function fmtNum(n) { return String(Math.round(n * 10) / 10); }
+    function perfectPages(s) {
+      let t = 0;
+      (s.plans || []).forEach(p => (p.rows || []).forEach(r => {
+        if (r.grade && r.grade !== "إعادة" && !(Number(r.memErr) > 0) && !(Number(r.tajErr) > 0)) t += r.custom ? 0.5 : 1 / (Number(p.split) || 1);
+      }));
+      return Math.round(t * 100) / 100;
+    }
+    function completedJuz(s) {   // أرقام الأجزاء المكتملة 100%
+      const done = new Set();
+      (s.plans || []).forEach(p => { if ((p.rows || []).length && p.rows.every(r => r.grade)) done.add(p.juz); });
+      return done;
+    }
+    function computeAutoBadges(s) {
+      normStudent(s);
+      const out = [], pp = perfectPages(s), dj = completedJuz(s), streak = s.streak;
+      const mk = (cat, id, icon, name, level, desc, cur, goal, unit, color, sticky) => {
+        const unlocked = cur >= goal || (sticky && s.autoBadges.includes(id));
+        out.push({ auto: true, cat, id, icon, name, level, desc, cur: Math.min(cur, goal), goal, unit, color, unlocked });
+      };
+      MASTERY.forEach((m, i) => mk("mastery", m[1], m[2], m[3], i + 1, `إتمام ${m[0]} ${m[0] === 20 ? "صفحة (جزء كامل)" : "صفحة"} بدون أي أخطاء حفظ أو تجويد`, pp, m[0], "صفحة بلا أخطاء", m[4]));
+      JUZ_SERIES.forEach((m, i) => mk("juz", m[1], m[2], m[3], i + 1, m[0] === 30 ? "إتمام الأجزاء الثلاثين" : `إتمام ${m[0] === 1 ? "جزء كامل" : m[0] + " أجزاء كاملة"} بنسبة 100%`, dj.size, m[0], "جزء", m[4]));
+      const seen = {};
+      (s.plans || []).forEach(p => {
+        const tot = (p.rows || []).length, d = (p.rows || []).filter(r => r.grade).length;
+        if (!tot || (seen[p.juz] && seen[p.juz].d >= d)) return;
+        seen[p.juz] = { d, tot };
+      });
+      Object.keys(seen).sort((a, b) => a - b).forEach(j => mk("juz", "juz_" + j, "📖", "أتمّ جزء " + JUZ_NAMES[j - 1], 0, `إتمام جميع مقاطع الجزء ${j} (${JUZ_NAMES[j - 1]})`, seen[j].d, seen[j].tot, "مقطع", "emerald"));
+      STREAK_SERIES.forEach((m, i) => mk("streak", m[1], m[2], m[3], i + 1, `الوصول بعدّاد الحماس إلى ${m[0]} يوماً`, streak, m[0], "يوم حماس", m[4], true));
+      // منحة يدوية قديمة: شارة «شعلة الحماس» تفتح بطاقة 7 أيام
+      if (s.badges.includes("flame")) { const c = out.find(x => x.id === "streak7"); if (c) { c.unlocked = true; } }
+      return out;
+    }
+    function syncAutoBadges() {   // يخزّن الشارات التلقائية ليراها ملخص الصدارة
+      let ch = false;
+      appState.students.forEach(s => {
+        const ids = computeAutoBadges(s).filter(c => c.unlocked).map(c => c.id).sort();
+        if (JSON.stringify(ids) !== JSON.stringify((s.autoBadges || []).slice().sort())) { s.autoBadges = ids; ch = true; }
+      });
+      if (ch) saveState();
+    }
+    function badgeCardHtml(c, s) {
+      const pct = c.unlocked ? 100 : Math.min(99, Math.round(c.cur / c.goal * 100));
+      const tone = c.unlocked ? (CARD_COLORS[c.color] || CARD_COLORS.amber) + " shadow-sm" : "border-slate-200 bg-white opacity-60";
+      const bar = c.auto || c.unlocked ? `<div class="mt-2.5"><div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="${BAR_COLORS[c.color] || "bg-emerald-600"} h-full" style="width:${pct}%"></div></div>
+        <div class="text-[11px] font-bold text-slate-600 mt-1">${c.auto ? (c.unlocked ? "✔ مكتملة 100%" : `${fmtNum(c.cur)} / ${fmtNum(c.goal)} ${esc(c.unit)}`) : "ممنوحة"}</div></div>` : `<div class="text-[11px] font-bold text-slate-400 mt-2.5">لم تُمنح بعد</div>`;
+      const act = c.manual ? `<div class="teacher-only mt-2 flex gap-1.5 no-print"><button onclick="${c.toggle}" class="min-h-[34px] px-3 rounded-xl text-xs font-extrabold ${c.unlocked ? "bg-rose-100 text-rose-800 hover:bg-rose-200" : "bg-emerald-700 text-white hover:bg-emerald-800"}">${c.unlocked ? "سحب" : "منح"}</button>${c.custom ? `<button onclick="removeCustomBadge('${esc(c.id)}');" class="min-h-[34px] px-2 rounded-xl text-xs text-rose-600 border border-slate-200 bg-white" title="حذف الشارة نهائياً">حذف</button>` : ""}</div>` : "";
+      return `<div class="rounded-2xl border-2 p-3.5 ${tone} ${c.unlocked ? "" : "grayscale"}">
+        <div class="flex items-start gap-3"><div class="text-4xl leading-none shrink-0">${esc(c.icon)}</div>
+          <div class="min-w-0"><div class="font-extrabold text-sm text-slate-900">${esc(c.name)}</div>
+          ${c.level ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-white/80 border border-slate-300 text-[10px] font-bold text-slate-600">المستوى ${c.level}</span>` : ""}
+          <div class="text-[11px] text-slate-600 mt-1">${esc(c.desc || "")}</div></div></div>${bar}${act}</div>`;
+    }
+    function renderBadges() {
+      const sel = document.getElementById("badgesStudentSelect");
+      if (sel && !isStudentSession()) {
+        sel.innerHTML = appState.students.map(x => `<option value="${esc(x.id)}" ${x.id === ui.activeStudentId ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+      }
+      const s = getStudent(), body = document.getElementById("badgesPageBody");
+      if (!s) { document.getElementById("badgesSummary").textContent = ""; body.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">اختر طالباً لعرض شاراته</div>`; return; }
+      normStudent(s);
+      const auto = computeAutoBadges(s);
+      const manual = MANUAL_BASE.map(b => ({ ...b, manual: true, unlocked: s.badges.includes(b.id), toggle: `toggleBadge('${b.id}')` }));
+      manual.push({ manual: true, id: "assistant", icon: "⭐", name: "مساعد اليوم", desc: "للطالب المساعد للمعلم (تنتهي في اليوم التالي)", color: "amber", unlocked: isAssistantToday(s), toggle: "toggleAssistant(null)" });
+      s.customBadges.forEach(c => manual.push({ manual: true, custom: true, id: c.id, icon: c.icon, name: c.name, desc: c.desc || "شارة مخصصة", color: c.color, unlocked: s.badges.includes(c.id), toggle: `toggleBadge('${esc(c.id)}')` }));
+      const cats = [["mastery", "شارات الإتقان التلقائية"], ["juz", "شارات الإنجاز والحفظ"], ["streak", "شارات الحماس والالتزام (تلقائية)"]];
+      const unlocked = auto.concat(manual).filter(c => c.unlocked).length, total = auto.length + manual.length;
+      document.getElementById("badgesSummary").textContent = `${s.name}: ${unlocked} من ${total} شارة مكتسبة`;
+      const sec = (title, cards) => cards.length ? `<section><h3 class="font-extrabold text-emerald-900 mb-2.5 text-base">${title}</h3><div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">${cards.map(c => badgeCardHtml(c, s)).join("")}</div></section>` : "";
+      body.innerHTML = cats.map(([k, t]) => sec(t, auto.filter(c => c.cat === k))).join("") + sec("شارات السلوك والعبادة (بمنح المشرف)", manual);
+    }
+    function openCustomBadgeModal() {
+      if (!canWrite() || !getStudent()) return;
+      ["cbmName", "cbmDesc", "cbmIcon"].forEach(i => { document.getElementById(i).value = ""; });
+      openModal("customBadgeModal");
+    }
+    function saveCustomBadgeModal() {
+      const s = getStudent(); if (!s || !canWrite()) return;
+      const name = document.getElementById("cbmName").value.trim(); if (!name) { showToast("اكتب اسم الشارة", true); return; }
+      const color = document.getElementById("cbmColor").value, id = "c_" + uid();
+      s.customBadges.push({ id, name: name.slice(0, 30), desc: document.getElementById("cbmDesc").value.trim().slice(0, 100), icon: (document.getElementById("cbmIcon").value.trim() || "🏅").slice(0, 4), color: BADGE_COLORS[color] ? color : "amber" });
+      s.badges.push(id);
+      saveState(); closeModal("customBadgeModal"); renderAll(); showToast("تمت إضافة الشارة ومنحها");
     }
 
     // ---- Leaderboard settings ----
@@ -1483,7 +1611,7 @@
         normStudent(s);
         const rows = []; let total = 0;
         s.plans.forEach(p => p.rows.forEach(r => { total++; if (r.grade) rows.push({ d: r.date || "", g: r.grade, m: Number(r.memErr) || 0, t: Number(r.tajErr) || 0, k: r.type || "" }); }));
-        return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total };
+        return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, autoBadges: s.autoBadges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total };
       });
     }
     function scoreEntry(x, lb, start) {
@@ -1497,7 +1625,7 @@
         });
       } else { hifz = Number(x.done) || 0; excellent = Number(x.excellent) || 0; errors = (Number(x.memErr) || 0) + (Number(x.tajErr) || 0); }   // سيرفر قديم
       pts = start ? (x.pointsLog || []).filter(l => inP(l.d)).reduce((a, l) => a + (Number(l.v) || 0), 0) : (Number(x.points) || 0);
-      const streak = start ? 0 : (Number(x.streak) || 0), badges = start ? 0 : (Array.isArray(x.badges) ? x.badges.length : 0), done = hifz + review;
+      const streak = start ? 0 : (Number(x.streak) || 0), badges = start ? 0 : new Set([].concat(Array.isArray(x.badges) ? x.badges.map(b => b === "flame" ? "streak7" : b) : [], Array.isArray(x.autoBadges) ? x.autoBadges : [])).size, done = hifz + review;
       const overall = w.points * pts + w.hifz * hifz + w.review * review + w.excellent * excellent + w.streak * streak + w.badge * badges - w.error * errors;
       return { pts, hifz, review, done, excellent, errors, streak, badges, pct: x.total ? Math.round((Array.isArray(x.rows) ? x.rows.length : (Number(x.done) || 0)) / x.total * 100) : 0,
         overall: Math.round(overall * 10) / 10 };
@@ -1752,16 +1880,18 @@
     // =========================================================================
     function renderAll() {
       (appState.students || []).forEach(normStudent);
+      if (mode && canWrite()) syncAutoBadges();
       renderHeader();
       renderStudentLists();
       renderWorkspace();
       populateQuickStudents();
       if (ui.view === "quickLog") renderQuickLog();
       if (ui.view === "leaderboard") renderLeaderboard();
+      if (ui.view === "badges") renderBadges();
     }
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "lbSettingsModal", "backupModal", "supabaseCfgModal", "studentAccountModal"].forEach(closeModal);
+        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "customBadgeModal", "lbSettingsModal", "backupModal", "supabaseCfgModal", "studentAccountModal"].forEach(closeModal);
         toggleMobileStudentDrawer(false);
       }
     });
@@ -1770,9 +1900,7 @@
       setSyncStatus("local");
       try {
         const sess = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
-        if (sess && sess.local) {
-          await enterLocalMode();
-        } else if (sess && sess.username && sess.token) {
+        if (sess && sess.username && sess.token) {
           const r = await callQuranApi({ action: "resume", username: sess.username, token: sess.token });
           mode = "cloud"; activeAccountCreds = { username: sess.username, token: sess.token, role: r.role || "teacher", studentId: r.student_id || null };
           try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}

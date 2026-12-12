@@ -14,6 +14,7 @@ select coalesce(jsonb_agg(q.x order by q.ord), '[]'::jsonb) from (
       'assistantDate', coalesce(e.s ->> 'assistantDate', ''),
       'streak',        coalesce(nullif(e.s ->> 'streak', '')::numeric, 0)::int,
       'badges',        case when jsonb_typeof(e.s -> 'badges') = 'array' then e.s -> 'badges' else '[]'::jsonb end,
+      'autoBadges',    case when jsonb_typeof(e.s -> 'autoBadges') = 'array' then e.s -> 'autoBadges' else '[]'::jsonb end,
       'customBadges',  (select coalesce(jsonb_agg(jsonb_build_object('id', c ->> 'id', 'icon', c ->> 'icon', 'name', c ->> 'name', 'color', c ->> 'color')), '[]'::jsonb)
                         from jsonb_array_elements(case when jsonb_typeof(e.s -> 'customBadges') = 'array' then e.s -> 'customBadges' else '[]'::jsonb end) c),
       'pointsLog',     (select coalesce(jsonb_agg(jsonb_build_object('d', l ->> 'd', 'v', coalesce(nullif(l ->> 'v', '')::numeric, 0)::int)), '[]'::jsonb)
