@@ -525,7 +525,15 @@
             <button id="btnTogglePointsLog" onclick="togglePointsLog()" class="mt-2 text-xs font-bold text-sky-700 hover:underline"></button>
           </div>
 
-          <div id="badgesCard" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 no-print">
+          <div id="warningsCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800"><span>⚠️</span><span>الإنذارات</span><span id="warningsCount" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold"></span></div>
+            <button data-action="openWarning" class="teacher-only min-h-[36px] px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">إضافة إنذار</button>
+          </div>
+          <div id="warningsList" class="mt-2.5 space-y-2"></div>
+        </div>
+
+        <div id="badgesCard" class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 font-bold text-sm text-slate-800"><span>🔥</span><span>الحماس والشارات</span></div>
               <div class="flex items-center gap-1.5">
@@ -809,6 +817,21 @@
   </div>
 
   <!-- Modal: custom badge -->
+  <div id="warningModal" class="teacher-only no-print fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-800">إضافة إنذار</h3>
+        <button onclick="closeModal('warningModal')" aria-label="إغلاق" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <label class="block text-xs font-bold text-slate-700 space-y-1"><span>درجة الإنذار</span><select id="warnLevel" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 text-sm bg-white"><option>تنبيه</option><option>إنذار أول</option><option>إنذار ثاني</option><option>إنذار نهائي</option></select></label>
+      <label class="block text-xs font-bold text-slate-700 space-y-1"><span>السبب / الملاحظة</span><textarea id="warnReason" maxlength="250" rows="3" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 text-sm bg-white py-2"></textarea></label>
+      <label class="block text-xs font-bold text-slate-700 space-y-1"><span>التاريخ</span><input type="date" id="warnDate" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 text-sm bg-white"></label>
+      <label class="block text-xs font-bold text-slate-700 space-y-1"><span>خصم نقاط تلقائي</span><select id="warnPoints" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 text-sm bg-white"><option value="0">بدون خصم</option><option value="0.5">0.5</option><option value="1">1</option><option value="2">2</option><option value="5">5</option></select></label>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input type="checkbox" id="warnSuspend" class="w-4 h-4">إيقاف الحساب تلقائياً عند الإنذار النهائي</label>
+      <button data-action="saveWarning" class="w-full min-h-[44px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">حفظ الإنذار</button>
+    </div>
+  </div>
+
   <div id="customBadgeModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -1497,7 +1520,9 @@
     }
     const SUSPENDED_BADGE = `<span class="teacher-only inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-extrabold whitespace-nowrap">موقوف</span>`;
     const HIDDEN_BADGE = `<span class="teacher-only inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-500 border border-violet-200 text-[10px] font-extrabold whitespace-nowrap"><i class="fa-solid fa-eye-slash"></i> مخفي</span>`;
-    const statusBadges = s => (s.suspended ? SUSPENDED_BADGE : "") + (s.hidden ? HIDDEN_BADGE : "");
+    const activeWarnings = s => (Array.isArray(s.warnings) ? s.warnings : []).filter(w => w.active);
+    const warnBadge = s => activeWarnings(s).length ? `<span class="teacher-only inline-flex px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap">⚠️ ${activeWarnings(s).length}</span>` : "";
+    const statusBadges = s => (s.suspended ? SUSPENDED_BADGE : "") + (s.hidden ? HIDDEN_BADGE : "") + warnBadge(s);
 
     function syncStudentSearch(v) {
       ui.search = v || "";
@@ -1735,6 +1760,7 @@
 
       document.getElementById("dispStudentName").textContent = s.name;
       document.getElementById("dispStatusBadges").innerHTML = statusBadges(s);
+      renderWarningsPanel(s);
       document.getElementById("dispStudentCircle").textContent = s.circle || appState.settings.circle;
       document.getElementById("dispPlanStartDate").textContent = p ? p.startDate : s.startDate;
       document.getElementById("activePlanTitle").textContent = p
@@ -1876,8 +1902,98 @@
       if (!s.badgeProgress || typeof s.badgeProgress !== "object" || Array.isArray(s.badgeProgress)) s.badgeProgress = {};
       s.suspended = s.suspended === true;
       s.hidden = s.hidden === true;
+      normWarnings(s);
       return s;
     }
+    // ===== الإنذارات =====
+    const WARNING_LEVELS = ["تنبيه", "إنذار أول", "إنذار ثاني", "إنذار نهائي"];
+    function normWarnings(s) {
+      s.warnings = (Array.isArray(s.warnings) ? s.warnings : []).filter(w => w && typeof w === "object" && !Array.isArray(w));
+      s.warnings.forEach(w => {
+        if (!/^[\w.:-]{1,100}$/.test(w.id)) w.id = uid();
+        if (!WARNING_LEVELS.includes(w.level)) w.level = WARNING_LEVELS[0];
+        w.date = String(w.date || "");
+        w.reason = String(w.reason || "").slice(0, 250);
+        w.teacher = String(w.teacher || "");
+        w.active = w.active !== false;
+        w.resolvedAt = String(w.resolvedAt || "");
+        w.pointsDelta = Number(w.pointsDelta) || 0;
+      });
+    }
+    function renderWarningsPanel(s) {
+      const list = s.warnings || [], n = activeWarnings(s).length;
+      document.getElementById("warningsCard").classList.toggle("hidden", !canWrite() && !list.length);
+      const count = document.getElementById("warningsCount");
+      count.textContent = `النشطة: ${n}`;
+      count.className = `px-2 py-0.5 rounded-full text-[11px] font-extrabold ${n ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-500"}`;
+      const btn = "min-h-[36px] px-3 rounded-lg border text-[11px] font-extrabold";
+      document.getElementById("warningsList").innerHTML = list.length ? list.slice().sort((a, b) => b.active - a.active || b.date.localeCompare(a.date)).map(w => `
+        <div class="rounded-xl border p-2.5 text-xs ${w.active ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50 text-slate-500"}">
+          <div class="flex flex-wrap items-center gap-2"><strong>${esc(w.level)}</strong><span>${esc(w.date)}</span>${w.pointsDelta ? `<span class="font-bold text-rose-700" dir="ltr">${esc(w.pointsDelta)} ⭐</span>` : ""}${w.active ? "" : `<span class="font-bold">تمت المعالجة ${esc(w.resolvedAt)}</span>`}</div>
+          <p class="mt-1 whitespace-pre-wrap break-words">${esc(w.reason)}</p>
+          ${w.teacher ? `<p class="mt-1 text-slate-500">المعلم: ${esc(w.teacher)}</p>` : ""}
+          <div class="teacher-only flex gap-1.5 mt-2">
+            ${w.active ? `<button data-action="resolveWarning" data-id="${esc(w.id)}" class="${btn} bg-white border-emerald-300 text-emerald-800">تمت المعالجة / إلغاء تفعيل</button>` : ""}
+            <button data-action="deleteWarning" data-id="${esc(w.id)}" class="${btn} bg-white border-rose-200 text-rose-700">حذف</button>
+          </div>
+        </div>`).join("") : `<p class="text-xs text-slate-400">لا توجد إنذارات لهذا الطالب.</p>`;
+    }
+    let warningStudentId = null;
+    function openWarning() {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      warningStudentId = s.id;
+      document.getElementById("warnLevel").selectedIndex = 0;
+      document.getElementById("warnReason").value = "";
+      document.getElementById("warnDate").value = todayStr();
+      document.getElementById("warnPoints").value = "0";
+      document.getElementById("warnSuspend").checked = false;
+      openModal("warningModal");
+    }
+    function saveWarning() {
+      if (!canWrite()) return; const s = getStudent(warningStudentId); if (!s) return;
+      const level = document.getElementById("warnLevel").value;
+      const reason = document.getElementById("warnReason").value.trim().slice(0, 250);
+      if (!reason) { showToast("اكتب سبب الإنذار", true); return; }
+      const date = document.getElementById("warnDate").value || todayStr();
+      const cut = Number(document.getElementById("warnPoints").value) || 0;
+      const suspend = document.getElementById("warnSuspend").checked && level === "إنذار نهائي" && !s.suspended;
+      normStudent(s);
+      const w = { id: uid(), date, level, reason, teacher: String(appState.settings.teacher || ""), active: true, resolvedAt: "", pointsDelta: cut ? -cut : 0 };
+      s.warnings.push(w);
+      if (cut) {
+        s.points = Math.round((s.points - cut) * 100) / 100;
+        s.pointsLog = s.pointsLog.concat([{ d: date, v: -cut, note: `${level}: ${reason}`.slice(0, 120), warningId: w.id }]).slice(-500);
+      }
+      closeModal("warningModal");
+      if (suspend) setStudentSuspended(s.id, true);   // يحفظ ويعيد الرسم ويطبّق الإيقاف على الحساب
+      else { saveState(); renderAll(); showToast(`أُضيف ${level} لـ ${s.name}`); }
+    }
+    function resolveWarning(id) {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      const sid = s.id;
+      askConfirm("إلغاء تفعيل الإنذار", "سيبقى الإنذار في السجل بوصفه معالَجاً، ولن تُعاد النقاط المخصومة.", () => {
+        if (!canWrite()) return;
+        const w = ((getStudent(sid) || {}).warnings || []).find(x => x.id === id); if (!w) return;
+        w.active = false; w.resolvedAt = todayStr();
+        saveState(); renderAll();
+      });
+    }
+    function deleteWarning(id) {
+      if (!canWrite()) return; const s = getStudent(); if (!s) return;
+      const sid = s.id;
+      askConfirm("حذف الإنذار", "سيُحذف الإنذار نهائياً وتُعاد النقاط المخصومة بسببه. إن كان الحساب موقوفاً فسيبقى موقوفاً.", () => {
+        if (!canWrite()) return;
+        const st = getStudent(sid); if (!st) return;
+        const w = (st.warnings || []).find(x => x.id === id); if (!w) return;
+        st.warnings = st.warnings.filter(x => x !== w);
+        if (w.pointsDelta) {
+          st.points = Math.round(((Number(st.points) || 0) - w.pointsDelta) * 100) / 100;
+          st.pointsLog = (st.pointsLog || []).filter(l => l.warningId !== id);
+        }
+        saveState(); renderAll();
+      });
+    }
+
     function badgeDefs(s) { return BADGES.concat(allCustom(s)); }
     function badgeChip(b) { return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-extrabold whitespace-nowrap ${BADGE_COLORS[b.color] || BADGE_COLORS.amber}">${esc(b.icon)} ${esc(b.name)}</span>`; }
     function adjustStreak(d) {
@@ -2625,6 +2741,10 @@
       adjustPoints: (id, n) => adjustPoints(id, Number(n)),
       toggleAssistant: id => toggleAssistant(id),
       toggleBadge: id => toggleBadge(id),
+      openWarning: () => openWarning(),
+      saveWarning: () => saveWarning(),
+      resolveWarning: id => resolveWarning(id),
+      deleteWarning: id => deleteWarning(id),
       removeCustomBadge: id => removeCustomBadge(id),
       openComp: id => cSet({ id, sid: null, juz: 0 }),
       trackStudent: id => cSet({ tab: "track", sid: id, juz: 0 }),
@@ -3009,7 +3129,7 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         if (!document.getElementById("confirmDialog").classList.contains("hidden")) closeConfirmDialog(false);
-        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "customBadgeModal", "planTemplatesModal", "lbSettingsModal", "backupModal", "studentAccountModal", "competitionModal"].forEach(closeModal);
+        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "customBadgeModal", "warningModal", "planTemplatesModal", "lbSettingsModal", "backupModal", "studentAccountModal", "competitionModal"].forEach(closeModal);
         toggleMobileStudentDrawer(false);
       }
     });
