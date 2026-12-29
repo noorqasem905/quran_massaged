@@ -5,17 +5,35 @@
 //   resume → { role, student_id, data }
 //   save / logout → { ok: true }            (الطالب: 403 للقراءة فقط)
 //   list_students → { accounts: [...] }  |  create_student / delete_student → { ok: true }
-// Environment variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (أو SUPABASE_ANON_KEY)
+//   set_student_suspended { studentId, suspended } → { ok: true }
+//   طالب موقوف (login / resume) → 403 { error, code: "suspended" }
+// Environment variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 const { createClient } = require("@supabase/supabase-js");
 
 let client = null;
 function getClient() {
   if (client) return client;
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
   client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   return client;
+}
+
+const ID_RE = /^[\w.:-]{1,100}$/;
+const isNum = v => v === undefined || v === null || v === "" || Number.isFinite(Number(v));
+const validStudent = s => s && ID_RE.test(s.id) && typeof s.name === "string" && isNum(s.points) && isNum(s.streak) &&
+  (s.plans === undefined || (Array.isArray(s.plans) && s.plans.every(p => p && (p.rows === undefined ||
+    (Array.isArray(p.rows) && p.rows.every(r => r && isNum(r.memErr) && isNum(r.tajErr)))))));
+
+// تحديد المحاولات الفاشلة (ذاكرة مؤقتة لكل نسخة من الدالة)
+const fails = new Map();
+const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+const recent = ip => (fails.get(ip) || []).filter(t => Date.now() - t < 15 * 60000);
+
+async function dataVersion(sb) {
+  const { data } = await sb.from("quran_app_data").select("version").eq("id", "default_circle").maybeSingle();
+  return data ? data.version : null;
 }
 
 function setCors(res) {
@@ -35,6 +53,7 @@ async function readBody(req) {
 }
 
 const STUDENT_USER_RE = /^[A-Za-z0-9_.@-]{3,50}$/;
+const SUSPENDED_BODY = { error: "تم إيقاف هذا الحساب من قبل المعلم", code: "suspended" };
 
 // يحوّل حالة دوال الإدارة إلى استجابة HTTP؛ يعيد true إن كانت ok
 function sendStatus(res, status) {
@@ -76,37 +95,47 @@ module.exports = async function handler(req, res) {
       if (typeof password !== "string" || !password || password.length > 200) {
         return res.status(400).json({ error: "كلمة المرور مطلوبة" });
       }
+      const ip = ipOf(req);
+      if (recent(ip).length >= 30) return res.status(429).json({ error: "محاولات كثيرة. حاول بعد 15 دقيقة" });
+      const version = await dataVersion(sb); // يُقرأ قبل البيانات عمداً
       const { data: out, error } = await sb.rpc("login_quran_account", { p_username: user, p_password: password });
       if (error) return dbErr();
+      if (out && out.suspended) return res.status(403).json(SUSPENDED_BODY);
       if (!out || !out.ok) {
         if (out && out.locked) return res.status(429).json({ error: "تم قفل الحساب مؤقتاً بعد محاولات خاطئة. حاول بعد 15 دقيقة" });
+        fails.set(ip, recent(ip).concat(Date.now()));
         return res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
       }
-      return res.status(200).json({ token: out.token, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
+      return res.status(200).json({ version, token: out.token, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
     }
 
     if (!tokenOk) return res.status(401).json({ error: "جلسة غير صالحة" });
 
     if (action === "resume") {
+      const version = await dataVersion(sb);
       const { data: out, error } = await sb.rpc("resume_quran_session", { p_username: user, p_token: token });
       if (error) return dbErr();
       if (!out) return res.status(401).json({ error: "انتهت الجلسة" });
-      return res.status(200).json({ role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
+      if (out.suspended) return res.status(403).json(SUSPENDED_BODY);
+      return res.status(200).json({ version, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
     }
 
     if (action === "save") {
-      if (!data || typeof data !== "object" || !Array.isArray(data.students)) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.students) || !data.students.every(validStudent)) {
         return res.status(400).json({ error: "بيانات الحفظ غير صالحة" });
       }
-      const { data: st, error } = await sb.rpc("save_quran_account", { p_username: user, p_token: token, p_data: data });
+      const { data: out, error } = await sb.rpc("save_quran_account_v", { p_username: user, p_token: token, p_data: data, p_expected: Number(body.version) || 0 });
       if (error) return dbErr();
-      if (st === "ok") return res.status(200).json({ ok: true });
+      const st = out && out.status;
+      if (st === "ok") return res.status(200).json({ ok: true, version: out.version });
+      if (st === "conflict") return res.status(409).json({ error: "البيانات تغيّرت من جهاز آخر. صدّر نسخة احتياطية ثم حدّث الصفحة قبل المتابعة" });
       if (st === "forbidden") return res.status(403).json({ error: "حساب الطالب للقراءة فقط" });
       return sendStatus(res, st);
     }
 
     if (action === "logout") {
-      await sb.rpc("logout_quran_account", { p_username: user, p_token: token });
+      const { error } = await sb.rpc("logout_quran_account", { p_username: user, p_token: token });
+      if (error) return dbErr();
       return res.status(200).json({ ok: true });
     }
 
@@ -140,10 +169,23 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (action === "set_student_suspended") {
+      const { suspended } = body;
+      if (typeof studentId !== "string" || !studentId || studentId.length > 100 || typeof suspended !== "boolean") {
+        return sendStatus(res, "bad_input");
+      }
+      const { data: out, error } = await sb.rpc("set_student_suspended", {
+        p_username: user, p_token: token, p_student_id: studentId, p_suspended: suspended
+      });
+      if (error) return dbErr();
+      if (!out || out.status !== "ok") return sendStatus(res, out && out.status);
+      return res.status(200).json({ ok: true, version: await dataVersion(sb) });
+    }
+
     return res.status(400).json({ error: "إجراء غير معروف" });
   } catch (e) {
     return res.status(500).json({ error: "خطأ داخلي في الخادم" });
   }
 };
 
-module.exports.config = { api: { bodyParser: { sizeLimit: "4mb" } } };
+module.exports.config = { api: { bodyParser: { sizeLimit: "8mb" } } };

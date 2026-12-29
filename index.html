@@ -391,13 +391,21 @@
         <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
         <button id="btnViewLeaderboard" onclick="switchMainView('leaderboard')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-trophy"></i><span>لوحة التميز</span></button>
         <button id="btnViewBadges" onclick="switchMainView('badges')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-award"></i><span>الشارات والأوسمة</span></button>
+        <button id="btnViewCompetitions" onclick="switchMainView('competitions')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-medal"></i><span>المسابقات</span></button>
         <button onclick="refreshStudentData()" class="student-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition items-center justify-center gap-1.5 active:scale-95" title="تحديث البيانات"><i class="fa-solid fa-rotate"></i><span class="hidden sm:inline">تحديث</span></button>
         <button onclick="window.print()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span class="hidden sm:inline">طباعة</span></button>
         <button onclick="openBackupModal()" class="teacher-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="hidden xl:inline">نسخ احتياطي</span></button>
         <button onclick="handleLogout()" id="btnLogout" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-rose-700 hover:bg-rose-600 text-white transition flex items-center justify-center gap-1.5 active:scale-95" title="خروج"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden xl:inline">خروج</span></button>
       </div>
     </div>
-    <div id="mobileStudentChips" class="teacher-only lg:hidden flex items-center gap-2 overflow-x-auto px-3 pb-2.5 pt-0.5 border-t border-emerald-800/70"></div>
+    <div class="teacher-only lg:hidden flex items-center gap-2 px-3 pb-2.5 pt-1.5 border-t border-emerald-800/70">
+      <div class="relative no-print w-32 sm:w-48 shrink-0">
+          <input type="text" id="chipsSearchInput" oninput="syncStudentSearch(this.value)" placeholder="بحث..." autocomplete="off" class="w-full h-9 bg-white text-slate-800 border border-slate-200 rounded-lg pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('chipsSearchInput')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div>
+      <div id="mobileStudentChips" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto"></div>
+    </div>
   </header>
 
   <!-- Mobile drawer -->
@@ -408,10 +416,12 @@
       <button onclick="toggleMobileStudentDrawer(false)" class="w-9 h-9 rounded-full bg-emerald-800 text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="p-3 border-b border-slate-100 space-y-2">
-      <div class="relative">
-        <input type="text" id="mobileSearchStudentInput" oninput="syncStudentSearch(this.value)" placeholder="بحث عن طالب..." class="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pr-9 pl-3 text-sm focus:outline-none focus:border-emerald-600">
-        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-3.5 text-xs"></i>
-      </div>
+      <div class="relative no-print ">
+          <input type="text" id="mobileSearchStudentInput" oninput="syncStudentSearch(this.value)" placeholder="بحث عن طالب..." autocomplete="off" class="w-full min-h-[42px] bg-slate-50 border border-slate-200 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('mobileSearchStudentInput')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div>
+      <div class="status-filter flex gap-1"></div>
       <button onclick="openAddStudentModal()" class="w-full min-h-[42px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
     </div>
     <div id="mobileDrawerStudentList" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
@@ -427,13 +437,15 @@
           <span id="studentCount" class="bg-emerald-800 text-amber-200 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
         </div>
         <div class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
-          <div class="relative">
-            <input type="text" id="searchStudentInput" oninput="syncStudentSearch(this.value)" placeholder="بحث باسم الطالب..." class="w-full bg-white border border-slate-200 rounded-xl pr-9 pl-3 py-2 text-sm focus:outline-none focus:border-emerald-600">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-3 text-xs"></i>
-          </div>
+          <div class="relative no-print ">
+          <input type="text" id="searchStudentInput" oninput="syncStudentSearch(this.value)" placeholder="بحث باسم الطالب..." autocomplete="off" class="w-full py-2 bg-white border border-slate-200 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('searchStudentInput')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div>
+          <div class="status-filter flex gap-1"></div>
           <button onclick="openAddStudentModal()" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
         </div>
-        <div id="studentListContainer" class="max-h-[calc(100vh-260px)] overflow-y-auto divide-y divide-slate-100"></div>
+        <div id="studentListContainer" class="max-h-[calc(100vh-305px)] overflow-y-auto divide-y divide-slate-100"></div>
       </aside>
 
       <section id="studentSection" class="lg:col-span-9 min-w-0">
@@ -450,7 +462,7 @@
               <div>
                 <h2 id="activePlanTitle" class="quran-title text-xl sm:text-2xl font-bold text-emerald-950">سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ جُزْءِ عمّ</h2>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600 mt-1.5">
-                  <span>اسم الطالب: <strong id="dispStudentName" class="text-emerald-900 text-sm sm:text-base">—</strong> <span id="dispAssistantBadge"></span></span>
+                  <span>اسم الطالب: <strong id="dispStudentName" class="text-emerald-900 text-sm sm:text-base">—</strong> <span id="dispAssistantBadge"></span> <span id="dispStatusBadges" class="teacher-only"></span></span>
                   <span>الحلقة: <strong id="dispStudentCircle" class="text-slate-800">—</strong></span>
                   <span>تاريخ البدء: <strong id="dispPlanStartDate" class="text-slate-800">—</strong></span>
                 </div>
@@ -580,7 +592,11 @@
           </div>
         </div>
         <div class="mt-4 pt-4 border-t border-emerald-900/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end no-print">
-          <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">الطالب</label><select id="quickAddStudent" onchange="populateQuickStudentRows()" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"></select></div>
+          <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">الطالب</label><div class="relative no-print mb-1.5">
+          <input type="text" id="quickStudentSearch" oninput="onQuickSearch(this.value)" placeholder="ابحث ثم اختر..." autocomplete="off" class="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('quickStudentSearch')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div><select id="quickAddStudent" onchange="populateQuickStudentRows()" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"></select></div>
           <div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">المقطع المتبقي</label><select id="quickAddRow" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white"></select></div>
           <div class="lg:col-span-1"><label class="block text-[11px] font-bold text-slate-600 mb-1">النوع</label><select id="quickAddType" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2 text-sm bg-white"><option value="حفظ">حفظ</option><option value="مراجعة">مراجعة</option></select></div>
           <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">التقييم</label><select id="quickAddGrade" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"><option value="ممتاز">ممتاز</option><option value="جيد جداً">جيد جداً</option><option value="جيد">جيد</option><option value="إعادة">إعادة</option></select></div>
@@ -629,13 +645,20 @@
             <p id="badgesSummary" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
           </div>
           <div class="teacher-only flex flex-wrap items-center gap-2 no-print">
-            <select id="badgesStudentSelect" onchange="ui.activeStudentId=this.value;renderBadges()" class="min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm font-bold"></select>
+            <div class="relative no-print w-full sm:w-48">
+          <input type="text" id="badgesSearchInput" oninput="onBadgesSearch(this.value)" placeholder="بحث عن طالب..." autocomplete="off" class="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('badgesSearchInput')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div>
+            <select id="badgesStudentSelect" onchange="pickBadgesStudent(this.value)" class="min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm font-bold"></select>
             <button onclick="openCustomBadgeModal()" class="min-h-[44px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ إنشاء شارة مخصصة</button>
           </div>
         </div>
       </div>
       <div id="badgesPageBody" class="space-y-6"></div>
     </div>
+
+    <div id="viewCompetitions" class="hidden space-y-4 print-container"></div>
 
     <!-- LEADERBOARD -->
     <div id="viewLeaderboard" class="hidden space-y-4 print-container">
@@ -647,6 +670,11 @@
           <button onclick="openLbSettings()" class="teacher-only mr-auto min-h-[36px] px-3 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold"><i class="fa-solid fa-sliders"></i> إعدادات الترتيب</button>
         </div>
       </div>
+      <div class="relative no-print ">
+          <input type="text" id="lbSearchInput" oninput="onLbSearch(this.value)" placeholder="ابحث عن طالب لمعرفة ترتيبه..." autocomplete="off" class="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
+          <button type="button" onclick="clearSearch('lbSearchInput')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
+        </div>
       <div id="leaderboardPodium" class="flex items-end justify-center gap-2 sm:gap-4"></div>
       <div id="leaderboardList" class="space-y-2"></div>
     </div>
@@ -659,6 +687,7 @@
     <button id="bottomNavQuickLog" onclick="switchMainView('quickLog')" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-clipboard-check text-lg"></i><span class="text-[11px] font-bold">السجل السريع</span></button>
     <button id="bottomNavLeaderboard" onclick="switchMainView('leaderboard')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-trophy text-lg"></i><span class="text-[11px] font-bold">التصنيف</span></button>
     <button id="bottomNavBadges" onclick="switchMainView('badges')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-award text-lg"></i><span class="text-[11px] font-bold">الشارات</span></button>
+    <button id="bottomNavCompetitions" onclick="switchMainView('competitions')" class="flex-1 flex flex-col items-center justify-center gap-1 text-slate-600"><i class="fa-solid fa-medal text-lg"></i><span class="text-[11px] font-bold">المسابقات</span></button>
     <button onclick="openAddJuzModal()" class="teacher-only flex-1 flex flex-col items-center justify-center gap-1 text-slate-600 active:bg-slate-50"><i class="fa-solid fa-circle-plus text-lg text-emerald-700"></i><span class="text-[11px] font-bold">إضافة جزء</span></button>
   </nav>
 
@@ -672,6 +701,10 @@
       <div class="space-y-3">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب</label><input type="text" id="inputStudentName" placeholder="مثال: عبدالله صالح" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">الحلقة</label><input type="text" id="inputStudentCircle" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
+        <div class="space-y-2">
+          <label id="suspendedOption" class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50"><input type="checkbox" id="inputStudentSuspended" class="accent-emerald-700 w-4 h-4 mt-0.5 shrink-0"><span><span class="block text-sm font-bold text-slate-800">إيقاف حساب الطالب</span><span class="block text-[11px] text-slate-500">يُمنع من الدخول ويُستثنى من السجل السريع ولوحة التميز، دون حذف بياناته.</span></span></label>
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50"><input type="checkbox" id="inputStudentHidden" class="accent-emerald-700 w-4 h-4 mt-0.5 shrink-0"><span><span class="block text-sm font-bold text-slate-800">حساب مخفي</span><span class="block text-[11px] text-slate-500">لا يظهر في لوحة التميز والإحصائيات، ويبقى كل شيء آخر كالمعتاد.</span></span></label>
+        </div>
         <div id="initialPlanOptions" class="space-y-3 pt-2 border-t border-slate-100">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">الجزء المبدئي</label><select id="inputInitialJuz" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base bg-white"></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">تقسيم الصفحة</label>
@@ -773,7 +806,8 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1">معيار الترتيب</label>
           <select id="lbSetMode" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="overall">الترتيب الشامل</option><option value="points">الأعلى نقاطاً فقط</option><option value="progress">الأكثر حفظاً وإنجازاً</option><option value="streak">الأعلى حماساً</option><option value="errors">الأقل أخطاءً</option></select></div>
         <div class="text-xs font-bold text-slate-700 pt-1">أوزان الترتيب الشامل</div>
-        <div class="grid grid-cols-2 gap-2"><div><label class="block text-[11px] font-bold text-slate-700 mb-1">نقاط الحوافز (× الرصيد)</label><input type="number" step="0.5" id="lbW_points" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">مقطع حفظ منجز</label><input type="number" step="0.5" id="lbW_hifz" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">مقطع مراجعة منجز</label><input type="number" step="0.5" id="lbW_review" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">تقييم «ممتاز» إضافي</label><input type="number" step="0.5" id="lbW_excellent" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل يوم حماس</label><input type="number" step="0.5" id="lbW_streak" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل شارة</label><input type="number" step="0.5" id="lbW_badge" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">خصم لكل خطأ</label><input type="number" step="0.5" id="lbW_error" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div></div>
+        <div class="grid grid-cols-2 gap-2"><div><label class="block text-[11px] font-bold text-slate-700 mb-1">نقاط الحوافز (× الرصيد)</label><input type="number" step="0.5" id="lbW_points" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">حفظ صفحة كاملة</label><input type="number" step="0.5" id="lbW_hifz" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">مراجعة صفحة كاملة</label><input type="number" step="0.5" id="lbW_review" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">تقييم ممتاز (للصفحة الكاملة)</label><input type="number" step="0.5" id="lbW_excellent" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل يوم حماس</label><input type="number" step="0.5" id="lbW_streak" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">كل شارة</label><input type="number" step="0.5" id="lbW_badge" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="block text-[11px] font-bold text-slate-700 mb-1">خصم لكل خطأ</label><input type="number" step="0.5" id="lbW_error" class="w-full min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm"></div></div>
+        <p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">أوزان «الحفظ» و«المراجعة» و«تقييم ممتاز» هي قيمة <strong>الصفحة الكاملة</strong> (الافتراضي 2 و1 و2)، وتُقسَّم تلقائياً حسب تقسيم الصفحة: نصف القيمة للنصف، وثلث القيمة للثلث، والمقطع المخصص يُحسب كنصف صفحة.</p>
         <p class="text-[11px] text-slate-500">عند اختيار فترة (يوم/أسبوع/شهر) تُحتسب النقاط والمقاطع والأخطاء ضمنها فقط، ولا يدخل الحماس والشارات.</p>
       </div>
       <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100">
@@ -810,6 +844,10 @@
       </div>
       <p class="text-sm text-slate-700 mb-2">الطالب: <strong id="acctStudentName" class="text-emerald-900">—</strong></p>
       <div id="acctExisting" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 mb-3"></div>
+      <div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl p-3 mb-3">
+        <span id="acctSuspendState" class="text-xs font-bold"></span>
+        <button id="btnToggleSuspend" onclick="toggleSuspendFromAccountModal()" class="shrink-0 min-h-[40px] px-3 rounded-xl border text-xs font-extrabold"></button>
+      </div>
       <p class="text-[11px] text-slate-500 leading-relaxed mb-3">يدخل الطالب بهذا الحساب ويرى جدوله ونقاطه ولوحة التصنيف <strong>للقراءة فقط</strong>. إنشاء حساب جديد يستبدل الحساب القديم لنفس الطالب.</p>
       <div class="space-y-3">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم (إنجليزي/أرقام)</label><input type="text" id="acctUsername" dir="ltr" autocomplete="off" placeholder="مثال: abdullah12" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
@@ -827,26 +865,7 @@
   </div>
 
   <!-- Modal: Supabase direct config -->
-  <div id="supabaseCfgModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-[60] p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <h3 class="font-bold text-lg text-slate-800">الربط المباشر بـ Supabase</h3>
-        <button onclick="closeModal('supabaseCfgModal')" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed mb-3">للمعاينة المحلية أو خارج Vercel فقط. يُحفظ في هذا المتصفح. استخدم مفتاح <strong>anon</strong> فقط، ولا تُدخل مفتاح service_role هنا أبداً.</p>
-      <div class="space-y-3">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_URL</label><input type="url" id="cfgSbUrl" dir="ltr" placeholder="https://xxxx.supabase.co" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">SUPABASE_ANON_KEY</label><input type="password" id="cfgSbKey" dir="ltr" placeholder="eyJ..." class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3.5 py-2 text-base"></div>
-      </div>
-      <div class="flex items-center justify-between gap-2 mt-5 pt-3 border-t border-slate-100">
-        <button onclick="clearSupabaseCfg()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">مسح الإعدادات</button>
-        <div class="flex gap-2">
-          <button onclick="closeModal('supabaseCfgModal')" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إلغاء</button>
-          <button onclick="saveSupabaseCfg()" class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white">حفظ</button>
-        </div>
-      </div>
-    </div>
-  </div>
+
 
   <!-- Modal: backup -->
   <div id="backupModal" class="fixed inset-0 bg-slate-900/60 hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
@@ -876,6 +895,8 @@
       <div class="flex items-center justify-end mt-4 pt-3 border-t border-slate-100"><button onclick="closeModal('backupModal')" class="min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">إغلاق</button></div>
     </div>
   </div>
+
+  <div id="competitionModal" class="fixed inset-0 hidden items-center justify-center z-50 p-3 bg-slate-900/60 no-print"><div id="competitionModalBody" class="bg-white rounded-2xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-5"></div></div>
 
   <!-- Toast -->
   <div id="toastNotification" class="fixed bottom-20 md:bottom-5 left-4 right-4 sm:right-auto sm:left-5 bg-emerald-950 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2.5 transform translate-y-28 opacity-0 transition-all duration-300 z-[70] no-print">
@@ -951,7 +972,6 @@
     // 3. STATE, STORAGE, AUTH MODES (cloud via Vercel / direct Supabase)
     // =========================================================================
     const API_ENDPOINT = "/api/quran";
-    const SB_CFG_KEY = "quranTrackerSupabaseCfg_v1";
     const SB_SESSION_KEY = "quranTrackerSimpleSession_v1";
     const STORAGE_PREFIX = "quranTrackerState_v1";
     const IDB_NAME = "QuranTrackerDB";
@@ -961,8 +981,8 @@
     let activeAccountCreds = null;   // {username,token} in cloud mode
     let cloudSyncTimer = null;
     let syncSeq = 0;
-    let appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
-    let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", view: "students", editingStudentId: null };
+    let appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [], competitions: [] };
+    let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", status: "active", quickSearch: "", badgesSearch: "", lbSearch: "", view: "students", editingStudentId: null };
     let storageHealthy = false;
     let serverLeaderboard = [];      // ملخص الصدارة القادم من السيرفر لحساب الطالب
 
@@ -992,97 +1012,49 @@
       b.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold " + m[2];
     }
 
-    // ---- Direct Supabase config (preview only) ----
-    function getDirectSupabaseCfg() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || "null");
-        if (saved && saved.url && saved.key) return saved;
-      } catch (e) {}
-      return null;
-    }
-    function openSupabaseCfgModal() {
-      const c = getDirectSupabaseCfg() || {};
-      document.getElementById("cfgSbUrl").value = c.url || "";
-      document.getElementById("cfgSbKey").value = c.key || "";
-      openModal("supabaseCfgModal");
-    }
-    function saveSupabaseCfg() {
-      const url = document.getElementById("cfgSbUrl").value.trim();
-      const key = document.getElementById("cfgSbKey").value.trim();
-      if (!/^https?:\/\//.test(url) || !key) { showToast("أدخل رابطاً صحيحاً ومفتاح anon", true); return; }
-      try { localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key })); }
-      catch (e) { showToast("تعذر الحفظ: التخزين المحلي غير متاح", true); return; }
-      closeModal("supabaseCfgModal"); showToast("تم حفظ إعدادات الربط المباشر");
-    }
-    function clearSupabaseCfg() {
-      try { localStorage.removeItem(SB_CFG_KEY); } catch (e) {}
-      document.getElementById("cfgSbUrl").value = ""; document.getElementById("cfgSbKey").value = "";
-      showToast("تم مسح الإعدادات");
-    }
-
+    const SUSPENDED_MSG = "تم إيقاف هذا الحساب من قبل المعلم";
     function apiError(msg, status) { const e = new Error(msg); e.status = status; return e; }
+    let dataVersion = 0, saveConflict = false, pendingSave = false, saveChain = Promise.resolve();
     async function callQuranApi(payload) {
+      if (payload.action === "save") {
+        // الحفظ بالتسلسل حتى لا يتعارض الجهاز مع نفسه
+        const run = saveChain.then(async () => {
+          const r = await sendQuranApi({ ...payload, version: dataVersion });
+          dataVersion = r.version; return r;
+        });
+        saveChain = run.catch(() => {});
+        return run;
+      }
+      const r = await sendQuranApi(payload);
+      if (payload.action === "login" || payload.action === "resume") { dataVersion = r.version; saveConflict = false; }
+      if (payload.action === "set_student_suspended" && r.version === dataVersion + 1) dataVersion = r.version;
+      return r;
+    }
+    function sanitizeData(o) {
+      if (!o || typeof o !== "object") return o;
+      for (const [k, v] of Object.entries(o)) {
+        if ((k === "id" || k === "studentId") && !/^[\w.:-]{1,100}$/.test(v)) throw new Error("bad id");
+        if (["memErr", "tajErr", "points", "streak"].includes(k) && v !== "") o[k] = Number(v) || 0;
+        else sanitizeData(v);
+      }
+      return o;
+    }
+    async function sendQuranApi(payload) {
       // 1) Vercel serverless endpoint
       if (window.location.protocol.startsWith("http")) {
         try {
           const res = await fetch(API_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          if (res.status !== 404 && res.status !== 405) {
-            const json = await res.json().catch(() => ({}));
-            if (!res.ok) { const er = apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status); er.fromServer = true; throw er; }
+          const json = res.status !== 405 ? await res.json().catch(() => ({})) : {};
+          // 404 مع رسالة نصية = إجابة من دالتنا (مثل: الطالب غير موجود)، وليست "المسار غير موجود"
+          if (res.status !== 405 && (res.status !== 404 || typeof json.error === "string")) {
+            if (!res.ok) { const er = apiError(json.error || "حدث خطأ في الاتصال بالخادم", res.status); er.code = json.code; er.fromServer = true; throw er; }
             return json;
           }
         } catch (err) {
           if (err.fromServer) throw err;   // إجابة حقيقية من السيرفر (كلمة مرور خاطئة، انتهاء جلسة، قراءة فقط...)
         }                                  // شبكة/404 → نجرب الربط المباشر
       }
-      // 2) Direct Supabase RPC fallback (يعمل فقط إن كانت الدوال ممنوحة لـ anon — غير مستحسن)
-      const names = {
-        login: "login_quran_account", resume: "resume_quran_session", save: "save_quran_account", logout: "logout_quran_account",
-        list_students: "list_student_accounts", create_student: "create_student_account", delete_student: "delete_student_account"
-      };
-      const cfg = getDirectSupabaseCfg();
-      if (!cfg) throw apiError("الخادم /api/quran غير متاح هنا. تأكد من نشر المشروع على Vercel وضبط متغيرات البيئة.", 0);
-      if (!names[payload.action]) throw apiError("هذه الميزة تتطلب الخادم (Vercel)", 0);
-      const bodies = {
-        login:          () => ({ p_username: payload.username, p_password: payload.password }),
-        save:           () => ({ p_username: payload.username, p_token: payload.token, p_data: payload.data }),
-        create_student: () => ({ p_username: payload.username, p_token: payload.token, p_student_username: payload.studentUsername, p_student_password: payload.studentPassword, p_student_id: payload.studentId }),
-        delete_student: () => ({ p_username: payload.username, p_token: payload.token, p_student_id: payload.studentId })
-      };
-      const body = (bodies[payload.action] || (() => ({ p_username: payload.username, p_token: payload.token })))();
-      const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/rest/v1/rpc/${names[payload.action]}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": cfg.key, "Authorization": `Bearer ${cfg.key}` },
-        body: JSON.stringify(body)
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok) throw apiError((json && json.message) || "تعذر الاتصال بقاعدة البيانات (تأكد من صلاحيات الدوال)", res.status);
-      if (payload.action === "login") {
-        if (!json || !json.ok) throw apiError(json && json.locked ? "الحساب مقفل مؤقتاً، حاول بعد 15 دقيقة" : "اسم المستخدم أو كلمة المرور غير صحيحة", 401);
-        return { token: json.token, role: json.role || "teacher", student_id: json.student_id || null, data: json.data };
-      }
-      if (payload.action === "resume") { if (!json) throw apiError("انتهت الجلسة", 401); return { role: json.role || "teacher", student_id: json.student_id || null, data: json.data }; }
-      if (payload.action === "save") {
-        if (json === "forbidden") throw apiError("حساب الطالب للقراءة فقط", 403);
-        if (json !== "ok") throw apiError("انتهت الجلسة، سجّل الدخول من جديد", 401);
-        return { ok: true };
-      }
-      if (["list_students", "create_student", "delete_student"].includes(payload.action)) {
-        const st = json && json.status;
-        if (st !== "ok") {
-          const msgs = {
-            invalid:    [401, "انتهت الجلسة، سجّل الدخول من جديد"],
-            forbidden:  [403, "هذه العملية للمعلم فقط"],
-            exists:     [409, "اسم المستخدم مستخدم مسبقاً، اختر اسماً آخر"],
-            no_student: [404, "الطالب غير موجود في السجل السحابي بعد، انتظر ثانية حتى تتم المزامنة ثم أعد المحاولة"],
-            bad_input:  [400, "بيانات غير صالحة (اسم مستخدم 3-50 حرفاً إنجليزياً/أرقاماً، وكلمة مرور 6 أحرف على الأقل)"]
-          };
-          const m = msgs[st] || [500, "استجابة غير متوقعة من قاعدة البيانات"];
-          throw apiError(m[1], m[0]);
-        }
-        return payload.action === "list_students" ? { accounts: json.accounts || [] } : { ok: true };
-      }
-      return { ok: true };
+      throw apiError("تعذر الاتصال بالخادم", 0);
     }
 
     async function handleLogin(ev) {
@@ -1101,7 +1073,8 @@
         try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}
         await onAuthenticated(r.data);
       } catch (err) {
-        mode = null; activeAccountCreds = null; applyRoleUI();
+        // لا نمسح الكاش إن بقيت تعديلات لم تصل السحابة، حتى لا تضيع
+      mode = null; activeAccountCreds = null; applyRoleUI();
         errBox.textContent = "فشل الدخول: " + (err.message || "اسم المستخدم أو كلمة المرور غير صحيحة");
         errBox.classList.remove("hidden");
       } finally {
@@ -1110,15 +1083,33 @@
       }
     }
 
-    function handleLogout() {
+    async function clearTeacherCache() {
+      const key = STORAGE_PREFIX + ":" + CIRCLE_ID;
+      try { localStorage.removeItem(key); localStorage.removeItem("quranTrackerSupabaseCfg_v1"); } catch (e) {}
+      try {
+        const db = await openIDB();
+        await new Promise(done => { const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).delete(key); tx.oncomplete = tx.onerror = tx.onabort = done; });
+      } catch (e) {}
+    }
+    async function handleLogout(expired) {
       clearTimeout(cloudSyncTimer);
-      if (mode === "cloud" && activeAccountCreds) {
-        callQuranApi({ action: "logout", username: activeAccountCreds.username, token: activeAccountCreds.token }).catch(() => {});
+      if (mode === "cloud" && activeAccountCreds && expired !== true) {
+        const creds = { username: activeAccountCreds.username, token: activeAccountCreds.token };
+        try {
+          if (pendingSave && !saveConflict) await callQuranApi({ action: "save", ...creds, data: appState });
+          pendingSave = false;
+          await saveChain;
+        } catch (e) { persistLocal(); alert("لم تُحفظ آخر التعديلات في السحابة: " + e.message); }
+        try { await callQuranApi({ action: "logout", ...creds }); }
+        catch (e) { alert("تعذر إنهاء الجلسة على الخادم: " + e.message); }
       }
+      if (mode === "cloud" && expired !== true && !pendingSave && !isStudentSession()) await clearTeacherCache();
+      pendingSave = false;
       mode = null; activeAccountCreds = null; serverLeaderboard = [];
       try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (e) {}
-      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [] };
+      appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [], competitions: [] };
       ui.activeStudentId = null; ui.view = "students";
+      resetSearchAndFilter();
       applyRoleUI();
       document.getElementById("loginPasswordInput").value = "";
       document.getElementById("authGateScreen").classList.remove("hidden");
@@ -1129,17 +1120,20 @@
       if (isStudentSession()) { setSyncStatus("readonly"); return; }
       if (mode !== "cloud" || !activeAccountCreds) { setSyncStatus("local"); return; }
       clearTimeout(cloudSyncTimer);
+      if (saveConflict) { setSyncStatus("error"); persistLocal(); return; }
+      pendingSave = true;
       setSyncStatus("saving");
       const mySeq = ++syncSeq;
       cloudSyncTimer = setTimeout(async () => {
         try {
           await callQuranApi({ action: "save", username: activeAccountCreds.username, token: activeAccountCreds.token, data: appState });
-          if (mySeq === syncSeq) setSyncStatus("saved");
+          if (mySeq === syncSeq) { pendingSave = false; setSyncStatus("saved"); }
         } catch (e) {
+          if (e.status === 409) { saveConflict = true; persistLocal(); setSyncStatus("error"); showToast(e.message, true); return; }
           if (mySeq !== syncSeq) return;
           if (e.status === 401) {
             persistLocal();
-            handleLogout();
+            handleLogout(true);
             showToast("انتهت الجلسة. سجّل الدخول من جديد (بياناتك محفوظة محلياً)", true);
             return;
           }
@@ -1151,7 +1145,7 @@
 
     function applyStudentPayload(r) {
       const d = (r && r.data) || {};
-      appState = { settings: d.settings || appState.settings, students: Array.isArray(d.students) ? d.students : [] };
+      appState = { settings: d.settings || appState.settings, students: Array.isArray(d.students) ? d.students : [], competitions: d.competitions || [] };
       serverLeaderboard = Array.isArray(d.leaderboard) ? d.leaderboard : [];
     }
     async function refreshStudentData() {
@@ -1162,10 +1156,30 @@
         ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
         renderAll(); showToast("تم تحديث البيانات");
       } catch (e) {
-        if (e.status === 401) { handleLogout(); showToast("انتهت الجلسة، سجّل الدخول من جديد", true); }
+        if (e.code === "suspended") endSuspendedSession();
+        else if (e.status === 401) { handleLogout(); showToast("انتهت الجلسة، سجّل الدخول من جديد", true); }
         else showToast("تعذر التحديث، تحقق من الاتصال", true);
       }
     }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg; box.classList.remove("hidden");
+    }
+    function endSuspendedSession() { handleLogout(); showAuthError(SUSPENDED_MSG); showToast(SUSPENDED_MSG, true); }
+    // فحص دوري خفيف لجلسة الطالب: يُخرجه خلال دقيقة إن أوقفه المعلم
+    async function checkStudentSession() {
+      if (!isStudentSession() || document.visibilityState === "hidden") return;
+      const creds = activeAccountCreds;
+      try { await callQuranApi({ action: "resume", username: creds.username, token: creds.token }); }
+      catch (e) {
+        if (activeAccountCreds !== creds) return;
+        if (e.code === "suspended") endSuspendedSession();
+        else if (e.status === 401) { handleLogout(); showToast("انتهت الجلسة، سجّل الدخول من جديد", true); }
+      }
+    }
+    setInterval(checkStudentSession, 60000);
+    document.addEventListener("visibilitychange", checkStudentSession);
 
     async function onAuthenticated(cloudData) {
       document.getElementById("authGateScreen").classList.add("hidden");
@@ -1182,17 +1196,18 @@
         const hasCloud = cloudData && Array.isArray(cloudData.students) && cloudData.students.length;
         if (hasCloud) {
           // السحابة هي المرجع: تُعتمد فوراً وتستبدل الكاش المحلي كاملاً
-          appState = { settings: cloudData.settings || appState.settings, students: cloudData.students };
+          appState = { settings: cloudData.settings || appState.settings, students: cloudData.students, competitions: cloudData.competitions || [] };
           persistLocal();
         } else {
           // السحابة فارغة: لا نرفع شيئاً تلقائياً ولا نُنشئ طالباً افتراضياً
           offerLocal = await peekLocalState();
-          appState = { settings: (cloudData && cloudData.settings) || appState.settings, students: [] };
+          appState = { settings: (cloudData && cloudData.settings) || appState.settings, students: [], competitions: (cloudData && cloudData.competitions) || [] };
         }
         setSyncStatus("saved");
       }
 
-      ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
+      resetSearchAndFilter();
+      ui.activeStudentId = firstStudentId();
       ui.activePlanIndex = 0;
       renderAll();
       switchMainView("students");
@@ -1203,14 +1218,14 @@
         askConfirm("السحابة فارغة",
           `وُجدت نسخة محلية في هذا المتصفح فيها ${offerLocal.students.length} طالب. هل ترفعها إلى السحابة؟ (إذا ألغيت يبدأ السجل فارغاً ولن يُرفع شيء)`,
           () => {
-            appState = { settings: offerLocal.settings || appState.settings, students: offerLocal.students };
-            ui.activeStudentId = appState.students[0].id; ui.activePlanIndex = 0;
+            appState = { settings: offerLocal.settings || appState.settings, students: offerLocal.students, competitions: offerLocal.competitions || [] };
+            ui.activeStudentId = firstStudentId(); ui.activePlanIndex = 0;
             saveState(); renderAll(); showToast("تم رفع النسخة المحلية إلى السحابة");
           });
       }
     }
 
-    // ---- IndexedDB + localStorage + window.name ----
+    // ---- IndexedDB + localStorage ----
     function openIDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error("no-idb"));
@@ -1245,7 +1260,6 @@
     function persistLocal() {
       if (isStudentSession()) return;   // لا كاش محلي لحساب الطالب
       const serialized = JSON.stringify(appState);
-      try { window.name = "QT_DATA:" + storageKey() + "|" + serialized; } catch (e) {}
       try { localStorage.setItem(storageKey(), serialized); storageHealthy = true; } catch (e) {}
       writeIDB(serialized).then(ok => {
         if (!ok && !storageHealthy && mode !== "cloud") {
@@ -1263,11 +1277,6 @@
       let raw = null;
       try { raw = localStorage.getItem(storageKey()); if (raw) storageHealthy = true; } catch (e) {}
       if (!raw) { raw = await readIDB(); if (raw) storageHealthy = true; }
-      if (!raw && typeof window.name === "string" && window.name.startsWith("QT_DATA:")) {
-        const body = window.name.slice("QT_DATA:".length);
-        const sep = body.indexOf("|");
-        if (sep > 0 && body.slice(0, sep) === storageKey()) raw = body.slice(sep + 1);
-      }
       return raw;
     }
     async function peekLocalState() {
@@ -1280,7 +1289,7 @@
     async function loadState() {
       const d = await peekLocalState();
       if (d) {
-        appState = { settings: d.settings || appState.settings, students: d.students };
+        appState = { settings: d.settings || appState.settings, students: d.students, competitions: d.competitions || [] };
         persistLocal();
         return;
       }
@@ -1352,8 +1361,9 @@
     // =========================================================================
     function switchMainView(v) {
       if (isStudentSession() && v === "quickLog") v = "students";
+      if (v === "competitions" && isStudentSession() && !shownComps().length) v = "students";
       ui.view = v;
-      ["Students", "QuickLog", "Leaderboard", "Badges"].forEach(n => {
+      ["Students", "QuickLog", "Leaderboard", "Badges", "Competitions"].forEach(n => {
         const key = n.charAt(0).toLowerCase() + n.slice(1);
         document.getElementById("view" + n).classList.toggle("hidden", v !== key);
       });
@@ -1373,43 +1383,87 @@
       document.getElementById("bottomNavBadges").className = v === "badges" ? bOn : bOff;
       if (v === "leaderboard") renderLeaderboard();
       if (v === "badges") renderBadges();
+      document.getElementById("btnViewCompetitions").className = "hidden md:flex " + (v === "competitions" ? on : off);
+      document.getElementById("bottomNavCompetitions").className = v === "competitions" ? bOn : bOff;
+      updateCompNav();
+      if (v === "competitions") renderCompetitions();
     }
 
     // =========================================================================
     // 6. STUDENTS
     // =========================================================================
+    // تطبيع عربي للبحث: أ/إ/آ → ا ، ة → ه ، ى → ي ، مع إزالة التشكيل والتطويل
+    function normalizeArabic(v) {
+      return String(v || "").normalize("NFC")
+        .replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+        .toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    function matchesName(name, q) { const n = normalizeArabic(q); return !n || normalizeArabic(name).includes(n); }
+    function syncClearButton(input) {
+      const btn = input.parentElement.querySelector(".q-clear");
+      if (btn) btn.classList.toggle("hidden", !input.value);
+    }
+    function setSearchInput(id, v) {
+      const el = document.getElementById(id);
+      if (el.value !== v) el.value = v;
+      syncClearButton(el);
+    }
+    function clearSearch(id) {
+      const el = document.getElementById(id);
+      el.value = ""; el.dispatchEvent(new Event("input")); el.focus();
+    }
+    const isSuspended = s => !!s && s.suspended === true;
+    const activeStudents = () => appState.students.filter(s => !isSuspended(s));
+    function firstStudentId() { const s = activeStudents()[0] || appState.students[0]; return s ? s.id : null; }
+    function resetSearchAndFilter() {
+      Object.assign(ui, { search: "", status: "active", quickSearch: "", badgesSearch: "", lbSearch: "" });
+      ["searchStudentInput", "mobileSearchStudentInput", "chipsSearchInput", "quickStudentSearch", "badgesSearchInput", "lbSearchInput"].forEach(id => setSearchInput(id, ""));
+    }
+    const SUSPENDED_BADGE = `<span class="teacher-only inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-extrabold whitespace-nowrap">موقوف</span>`;
+    const HIDDEN_BADGE = `<span class="teacher-only inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-500 border border-violet-200 text-[10px] font-extrabold whitespace-nowrap"><i class="fa-solid fa-eye-slash"></i> مخفي</span>`;
+    const statusBadges = s => (s.suspended ? SUSPENDED_BADGE : "") + (s.hidden ? HIDDEN_BADGE : "");
+
     function syncStudentSearch(v) {
       ui.search = v || "";
-      document.getElementById("searchStudentInput").value = ui.search;
-      document.getElementById("mobileSearchStudentInput").value = ui.search;
+      ["searchStudentInput", "mobileSearchStudentInput", "chipsSearchInput"].forEach(id => setSearchInput(id, ui.search));
       renderStudentLists();
     }
+    function setStatusFilter(f) { ui.status = f; renderStudentLists(); }
+    function renderStatusFilter() {
+      const total = appState.students.length, on = activeStudents().length;
+      const html = [["active", "النشطون", on], ["suspended", "الموقوفون", total - on], ["all", "الكل", total]].map(([k, t, n]) =>
+        `<button type="button" onclick="setStatusFilter('${k}')" class="flex-1 min-h-[32px] rounded-lg border text-[11px] font-extrabold ${ui.status === k ? "bg-emerald-800 border-emerald-800 text-white" : "bg-white border-slate-200 text-slate-600"}">${t} (${n})</button>`).join("");
+      document.querySelectorAll(".status-filter").forEach(el => { el.innerHTML = html; });
+    }
     function renderStudentLists() {
-      const q = ui.search.trim();
-      const list = appState.students.filter(s => !q || s.name.includes(q));
-      document.getElementById("studentCount").textContent = appState.students.length;
-      document.getElementById("mobileDrawerStudentCount").textContent = appState.students.length;
+      const inStatus = appState.students.filter(s => ui.status === "all" || (ui.status === "suspended") === isSuspended(s));
+      const list = inStatus.filter(s => matchesName(s.name, ui.search));
+      renderStatusFilter();
+      document.getElementById("studentCount").textContent = inStatus.length;
+      document.getElementById("mobileDrawerStudentCount").textContent = inStatus.length;
       const qb = "min-h-[30px] px-2.5 rounded-lg text-[11px] font-extrabold";
       const html = list.length ? list.map(s => {
         const act = s.id === ui.activeStudentId, pct = studentProgress(s), pts = Number(s.points) || 0, id = esc(s.id);
-        return `<div onclick="selectStudent('${id}')" class="cursor-pointer px-4 py-3 transition ${act ? "bg-emerald-50 border-r-4 border-emerald-700" : "hover:bg-slate-50"}">
+        return `<div data-action="selectStudent" data-id="${id}" class="cursor-pointer px-4 py-3 transition ${act ? "bg-emerald-50 border-r-4 border-emerald-700" : "hover:bg-slate-50"}">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0">${esc(s.name.charAt(0))}</div>
-            <div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm text-slate-800 truncate">${esc(s.name)}</span>${isAssistantToday(s) ? ASSIST_BADGE : ""}</div>
+            <div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm ${s.suspended ? "text-slate-400" : "text-slate-800"} truncate">${esc(s.name)}</span>${statusBadges(s)}${isAssistantToday(s) ? ASSIST_BADGE : ""}</div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div></div>
             <div class="shrink-0 text-center"><div class="text-[11px] font-bold text-slate-500">${pct}%</div><div class="text-[11px] font-extrabold text-sky-700">${pts} ⭐</div></div>
           </div>
-          <div class="teacher-only flex items-center gap-1 mt-2" onclick="event.stopPropagation()">
-            <button onclick="adjustPoints('${id}',1)" class="${qb} bg-emerald-100 text-emerald-900">+1</button>
-            <button onclick="adjustPoints('${id}',5)" class="${qb} bg-emerald-100 text-emerald-900">+5</button>
-            <button onclick="adjustPoints('${id}',-1)" class="${qb} bg-rose-100 text-rose-800">−1</button>
-            <button onclick="toggleAssistant('${id}')" title="مساعد اليوم" class="${qb} border ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : "bg-white border-slate-300 text-slate-600"}">⭐ مساعد</button>
+          <div class="teacher-only flex items-center gap-1 mt-2" data-action="noop">
+            <button data-action="adjustPoints" data-id="${id}" data-arg="1" class="${qb} bg-emerald-100 text-emerald-900">+1</button>
+            <button data-action="adjustPoints" data-id="${id}" data-arg="5" class="${qb} bg-emerald-100 text-emerald-900">+5</button>
+            <button data-action="adjustPoints" data-id="${id}" data-arg="-1" class="${qb} bg-rose-100 text-rose-800">−1</button>
+            <button data-action="toggleAssistant" data-id="${id}" title="مساعد اليوم" class="${qb} border ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : "bg-white border-slate-300 text-slate-600"}">⭐ مساعد</button>
           </div></div>`;
       }).join("") : `<div class="p-5 text-center text-sm text-slate-400">لا توجد نتائج</div>`;
       document.getElementById("studentListContainer").innerHTML = html;
       document.getElementById("mobileDrawerStudentList").innerHTML = html;
-      document.getElementById("mobileStudentChips").innerHTML = appState.students.map(s =>
-        `<button onclick="selectStudent('${esc(s.id)}')" class="shrink-0 h-9 px-3 rounded-lg text-xs font-bold whitespace-nowrap ${s.id === ui.activeStudentId ? "bg-white text-emerald-900" : "bg-emerald-800 text-emerald-100"}">${esc(s.name)}${isAssistantToday(s) ? " ⭐" : ""}</button>`).join("");
+      document.getElementById("mobileStudentChips").innerHTML = list.map(s =>
+        `<button data-action="selectStudent" data-id="${esc(s.id)}" class="shrink-0 h-9 px-3 rounded-lg text-xs font-bold whitespace-nowrap ${s.id === ui.activeStudentId ? "bg-white text-emerald-900" : "bg-emerald-800 text-emerald-100"} ${s.suspended ? "opacity-60" : ""}">${esc(s.name)}${s.suspended ? " (موقوف)" : ""}${s.hidden ? ` <i class="fa-solid fa-eye-slash text-[10px]"></i>` : ""}${isAssistantToday(s) ? " ⭐" : ""}</button>`).join("")
+        || `<span class="text-xs text-emerald-200 whitespace-nowrap">لا توجد نتائج</span>`;
     }
     function selectStudent(id) {
       ui.activeStudentId = id; ui.activePlanIndex = 0; ui.filter = "all";
@@ -1426,6 +1480,9 @@
       document.getElementById("inputStudentName").value = "";
       document.getElementById("inputStudentCircle").value = appState.settings.circle;
       document.getElementById("initialPlanOptions").classList.remove("hidden");
+      document.getElementById("suspendedOption").classList.add("hidden");
+      document.getElementById("inputStudentSuspended").checked = false;
+      document.getElementById("inputStudentHidden").checked = false;
       fillJuzSelect(document.getElementById("inputInitialJuz"));
       document.getElementById("inputInitialJuz").value = "30";
       document.getElementById("inputInitialSplit").value = "2";
@@ -1439,6 +1496,9 @@
       document.getElementById("inputStudentName").value = s.name;
       document.getElementById("inputStudentCircle").value = s.circle || "";
       document.getElementById("initialPlanOptions").classList.add("hidden");
+      document.getElementById("suspendedOption").classList.remove("hidden");
+      document.getElementById("inputStudentSuspended").checked = isSuspended(s);
+      document.getElementById("inputStudentHidden").checked = s.hidden === true;
       openModal("studentModal");
     }
     function saveStudentModal() {
@@ -1448,23 +1508,44 @@
       if (ui.editingStudentId) {
         const s = getStudent(ui.editingStudentId);
         s.name = name; s.circle = circle;
+        s.hidden = document.getElementById("inputStudentHidden").checked;
+        const suspend = document.getElementById("inputStudentSuspended").checked;
+        if (suspend !== isSuspended(s)) { closeModal("studentModal"); setStudentSuspended(s.id, suspend); return; }
         showToast("تم تحديث بيانات الطالب");
       } else {
         const juz = parseInt(document.getElementById("inputInitialJuz").value, 10);
         const split = parseInt(document.getElementById("inputInitialSplit").value, 10);
-        const s = { id: uid(), name, circle, startDate: todayStr(), points: 0, pointsLog: [], streak: 0, badges: [], customBadges: [], assistantDate: "", plans: [buildPlan(juz, split, todayStr())] };
+        const s = { id: uid(), name, circle, startDate: todayStr(), points: 0, pointsLog: [], streak: 0, badges: [], customBadges: [], assistantDate: "", suspended: false, hidden: document.getElementById("inputStudentHidden").checked, plans: [buildPlan(juz, split, todayStr())] };
         appState.students.push(s);
         ui.activeStudentId = s.id; ui.activePlanIndex = 0;
         showToast("تمت إضافة الطالب وتوليد الجدول");
       }
       saveState(); closeModal("studentModal"); renderAll();
     }
+    // إيقاف/تفعيل الطالب: يُحفظ في السجل، ويُطبَّق فوراً على حسابه الإلكتروني
+    async function setStudentSuspended(id, suspended) {
+      if (!canWrite()) return;
+      const s = getStudent(id); if (!s) return;
+      s.suspended = suspended;
+      saveState(); renderAll();
+      showToast(suspended ? `تم إيقاف حساب ${s.name}` : `أُعيد تفعيل حساب ${s.name}`);
+      if (mode !== "cloud" || !activeAccountCreds) return;
+      try { await callQuranApi({ action: "set_student_suspended", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: s.id, suspended }); }
+      catch (e) {
+        if (e.status !== 404) showToast("حُفظت الحالة محلياً، وتعذر تطبيقها فوراً على الحساب: " + (e.message || "خطأ في الاتصال"), true);
+      }
+    }
+
     function deleteCurrentStudent() {
       const s = getStudent(); if (!s) return;
-      askConfirm("حذف الطالب", `سيتم حذف الطالب "${s.name}" وجميع سجلاته نهائياً. هل أنت متأكد؟`, () => {
+      askConfirm("حذف الطالب", `سيتم حذف الطالب "${s.name}" وجميع سجلاته نهائياً، بما فيها سجلاته في المسابقات. هل أنت متأكد؟`, async () => {
+        if (mode === "cloud") {
+          try { await callQuranApi({ action: "delete_student", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: s.id }); }
+          catch (e) { showToast("لم يُحذف الطالب: " + e.message, true); return; }
+        }
         appState.students = appState.students.filter(x => x.id !== s.id);
-        if (mode === "cloud") callQuranApi({ action: "delete_student", username: activeAccountCreds.username, token: activeAccountCreds.token, studentId: s.id }).catch(() => {});
-        ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
+        comps().forEach(c => { c.entries = (c.entries || []).filter(x => x.studentId !== s.id); });
+        ui.activeStudentId = firstStudentId();
         ui.activePlanIndex = 0;
         saveState(); renderAll(); showToast("تم حذف الطالب");
       });
@@ -1578,6 +1659,7 @@
       const p = s.plans[ui.activePlanIndex];
 
       document.getElementById("dispStudentName").textContent = s.name;
+      document.getElementById("dispStatusBadges").innerHTML = statusBadges(s);
       document.getElementById("dispStudentCircle").textContent = s.circle || appState.settings.circle;
       document.getElementById("dispPlanStartDate").textContent = p ? p.startDate : s.startDate;
       document.getElementById("activePlanTitle").textContent = p
@@ -1620,7 +1702,7 @@
         <td class="py-2 px-1.5 border-l border-slate-200"><select onchange="updateRowField(${i},'type',this.value,true)" class="${inp} text-center font-medium cursor-pointer"><option ${r.type === "حفظ" ? "selected" : ""}>حفظ</option><option ${r.type === "مراجعة" ? "selected" : ""}>مراجعة</option></select></td>
         <td class="py-2 px-1.5 border-l border-slate-200"><div class="flex items-center gap-1"><input type="date" value="${esc(r.date)}" onchange="updateRowField(${i},'date',this.value,true)" class="w-full min-w-[112px] bg-transparent border border-slate-200/70 hover:border-slate-300 focus:border-emerald-600 focus:bg-white rounded-lg px-1.5 py-1.5 text-xs"><button onclick="setRowToday(${i})" class="no-print shrink-0 w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 text-xs hover:bg-emerald-200 flex items-center justify-center transition" title="تاريخ اليوم"><i class="fa-solid fa-calendar-day"></i></button></div></td>
         <td class="py-2 px-1.5 border-l border-slate-200"><select onchange="updateRowField(${i},'grade',this.value,true)" class="w-full border rounded-lg px-1.5 py-1.5 text-xs lg:text-sm font-bold text-center cursor-pointer ${gradeCls(r.grade)}"><option value="" ${r.grade ? "" : "selected"}>—</option>${GRADES.map(g => `<option ${r.grade === g ? "selected" : ""}>${g}</option>`).join("")}</select></td>
-        <td class="py-2 px-1.5 border-l border-slate-200"><div class="grid grid-cols-2 gap-1.5"><input type="number" min="0" value="${r.memErr}" onchange="updateRowField(${i},'memErr',this.value,true)" class="w-full bg-rose-50/50 border border-rose-200/80 focus:border-rose-500 focus:bg-white rounded-lg py-1.5 px-1 text-center text-rose-700 font-bold text-sm" title="أخطاء الحفظ"><input type="number" min="0" value="${r.tajErr}" onchange="updateRowField(${i},'tajErr',this.value,true)" class="w-full bg-amber-50/50 border border-amber-200/80 focus:border-amber-500 focus:bg-white rounded-lg py-1.5 px-1 text-center text-amber-700 font-bold text-sm" title="أخطاء التجويد"></div></td>
+        <td class="py-2 px-1.5 border-l border-slate-200"><div class="grid grid-cols-2 gap-1.5"><input type="number" min="0" value="${Number(r.memErr) || 0}" onchange="updateRowField(${i},'memErr',this.value,true)" class="w-full bg-rose-50/50 border border-rose-200/80 focus:border-rose-500 focus:bg-white rounded-lg py-1.5 px-1 text-center text-rose-700 font-bold text-sm" title="أخطاء الحفظ"><input type="number" min="0" value="${Number(r.tajErr) || 0}" onchange="updateRowField(${i},'tajErr',this.value,true)" class="w-full bg-amber-50/50 border border-amber-200/80 focus:border-amber-500 focus:bg-white rounded-lg py-1.5 px-1 text-center text-amber-700 font-bold text-sm" title="أخطاء التجويد"></div></td>
         <td class="py-2 px-2.5 border-l border-slate-200"><input type="text" value="${esc(r.note)}" placeholder="—" oninput="updateRowField(${i},'note',this.value,false)" class="${inp}"></td>
         <td class="py-2 px-1.5"><input type="text" value="${esc(r.teacher)}" placeholder="—" oninput="updateRowField(${i},'teacher',this.value,false)" class="${inp} text-center"></td></tr>`;
     }
@@ -1654,7 +1736,7 @@
       delta = parseInt(delta, 10);
       if (!delta || Math.abs(delta) > 1000) { showToast("أدخل قيمة صحيحة (غير صفر)", true); return; }
       s.points = (Number(s.points) || 0) + delta;
-      s.pointsLog = (Array.isArray(s.pointsLog) ? s.pointsLog : []).concat([{ d: todayStr(), v: delta, note: (note || "").trim().slice(0, 120) }]).slice(-30);
+      s.pointsLog = (Array.isArray(s.pointsLog) ? s.pointsLog : []).concat([{ d: todayStr(), v: delta, note: (note || "").trim().slice(0, 120) }]).slice(-500);
       saveState(); renderAll();
       showToast(`${delta > 0 ? "+" : ""}${delta} نقطة لـ ${s.name} (الرصيد ${s.points})`);
     }
@@ -1714,6 +1796,8 @@
       if (!Array.isArray(s.customBadges)) s.customBadges = [];
       if (!Array.isArray(s.autoBadges)) s.autoBadges = [];
       if (!Array.isArray(s.pointsLog)) s.pointsLog = [];
+      s.suspended = s.suspended === true;
+      s.hidden = s.hidden === true;
       return s;
     }
     function badgeDefs(s) { return BADGES.concat((s.customBadges || []).map(c => ({ id: c.id, icon: c.icon, name: c.name, color: c.color, custom: true }))); }
@@ -1753,7 +1837,7 @@
       const on = "bg-emerald-600 border-emerald-700 text-white", off = "bg-white border-slate-300 text-slate-600";
       document.getElementById("badgesToggles").innerHTML =
         `<button onclick="toggleAssistant(null)" class="min-h-[36px] px-3 rounded-xl border text-xs font-extrabold ${isAssistantToday(s) ? "bg-amber-400 border-amber-500 text-amber-950" : off}">⭐ مساعد اليوم</button>` +
-        defs.map(b => `<span class="inline-flex"><button onclick="toggleBadge('${esc(b.id)}')" class="min-h-[36px] px-3 ${b.custom ? "rounded-s-none rounded-e-xl" : "rounded-xl"} border text-xs font-extrabold ${s.badges.includes(b.id) ? on : off}">${esc(b.icon)} ${esc(b.name)}</button>${b.custom ? `<button onclick="removeCustomBadge('${esc(b.id)}')" title="حذف الشارة نهائياً" class="min-h-[36px] px-2 rounded-s-xl border border-s-0 border-slate-300 text-rose-600 text-xs bg-white">✕</button>` : ""}</span>`).join("");
+        defs.map(b => `<span class="inline-flex"><button data-action="toggleBadge" data-id="${esc(b.id)}" class="min-h-[36px] px-3 ${b.custom ? "rounded-s-none rounded-e-xl" : "rounded-xl"} border text-xs font-extrabold ${s.badges.includes(b.id) ? on : off}">${esc(b.icon)} ${esc(b.name)}</button>${b.custom ? `<button data-action="removeCustomBadge" data-id="${esc(b.id)}" title="حذف الشارة نهائياً" class="min-h-[36px] px-2 rounded-s-xl border border-s-0 border-slate-300 text-rose-600 text-xs bg-white">✕</button>` : ""}</span>`).join("");
     }
 
 
@@ -1771,10 +1855,13 @@
       { id: "flawless", icon: "💎", name: "تلاوة بلا أخطاء", desc: "منحة يدوية للتسميع المتقن", color: "violet" }
     ];
     function fmtNum(n) { return String(Math.round(n * 10) / 10); }
+    function fmt2(n) { return String(Math.round((Number(n) || 0) * 100) / 100); }   // حتى منزلتين: 0.67 ، 1.33 ، 2
+    // حصة المقطع من الصفحة: المقطع المخصص = نصف صفحة، وإلا 1 ÷ تقسيم الصفحة
+    function pageFraction(split, custom) { return custom ? 0.5 : 1 / (Number(split) || 1); }
     function perfectPages(s) {
       let t = 0;
       (s.plans || []).forEach(p => (p.rows || []).forEach(r => {
-        if (r.grade && r.grade !== "إعادة" && !(Number(r.memErr) > 0) && !(Number(r.tajErr) > 0)) t += r.custom ? 0.5 : 1 / (Number(p.split) || 1);
+        if (r.grade && r.grade !== "إعادة" && !(Number(r.memErr) > 0) && !(Number(r.tajErr) > 0)) t += pageFraction(p.split, r.custom);
       }));
       return Math.round(t * 100) / 100;
     }
@@ -1817,25 +1904,40 @@
       const tone = c.unlocked ? (CARD_COLORS[c.color] || CARD_COLORS.amber) + " shadow-sm" : "border-slate-200 bg-white opacity-60";
       const bar = c.auto || c.unlocked ? `<div class="mt-2.5"><div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="${BAR_COLORS[c.color] || "bg-emerald-600"} h-full" style="width:${pct}%"></div></div>
         <div class="text-[11px] font-bold text-slate-600 mt-1">${c.auto ? (c.unlocked ? "✔ مكتملة 100%" : `${fmtNum(c.cur)} / ${fmtNum(c.goal)} ${esc(c.unit)}`) : "ممنوحة"}</div></div>` : `<div class="text-[11px] font-bold text-slate-400 mt-2.5">لم تُمنح بعد</div>`;
-      const act = c.manual ? `<div class="teacher-only mt-2 flex gap-1.5 no-print"><button onclick="${c.toggle}" class="min-h-[34px] px-3 rounded-xl text-xs font-extrabold ${c.unlocked ? "bg-rose-100 text-rose-800 hover:bg-rose-200" : "bg-emerald-700 text-white hover:bg-emerald-800"}">${c.unlocked ? "سحب" : "منح"}</button>${c.custom ? `<button onclick="removeCustomBadge('${esc(c.id)}');" class="min-h-[34px] px-2 rounded-xl text-xs text-rose-600 border border-slate-200 bg-white" title="حذف الشارة نهائياً">حذف</button>` : ""}</div>` : "";
+      const act = c.manual ? `<div class="teacher-only mt-2 flex gap-1.5 no-print"><button ${c.toggle} class="min-h-[34px] px-3 rounded-xl text-xs font-extrabold ${c.unlocked ? "bg-rose-100 text-rose-800 hover:bg-rose-200" : "bg-emerald-700 text-white hover:bg-emerald-800"}">${c.unlocked ? "سحب" : "منح"}</button>${c.custom ? `<button data-action="removeCustomBadge" data-id="${esc(c.id)}" class="min-h-[34px] px-2 rounded-xl text-xs text-rose-600 border border-slate-200 bg-white" title="حذف الشارة نهائياً">حذف</button>` : ""}</div>` : "";
       return `<div class="rounded-2xl border-2 p-3.5 ${tone} ${c.unlocked ? "" : "grayscale"}">
         <div class="flex items-start gap-3"><div class="text-4xl leading-none shrink-0">${esc(c.icon)}</div>
           <div class="min-w-0"><div class="font-extrabold text-sm text-slate-900">${esc(c.name)}</div>
           ${c.level ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-white/80 border border-slate-300 text-[10px] font-bold text-slate-600">المستوى ${c.level}</span>` : ""}
           <div class="text-[11px] text-slate-600 mt-1">${esc(c.desc || "")}</div></div></div>${bar}${act}</div>`;
     }
+    function badgesMatches() { return activeStudents().filter(s => matchesName(s.name, ui.badgesSearch)); }
+    function pickBadgesStudent(id) {
+      ui.activeStudentId = id; ui.activePlanIndex = 0; ui.filter = "all";
+      renderWorkspace();   // حتى لا يبقى جدول الطالب السابق معروضاً خلف هذه الصفحة
+      renderBadges();
+    }
+    function onBadgesSearch(v) {
+      ui.badgesSearch = v; setSearchInput("badgesSearchInput", v);
+      const matches = badgesMatches();
+      if (v && matches.length && !matches.some(s => s.id === ui.activeStudentId)) pickBadgesStudent(matches[0].id);
+      else renderBadges();
+    }
     function renderBadges() {
       const sel = document.getElementById("badgesStudentSelect");
       if (sel && !isStudentSession()) {
-        sel.innerHTML = appState.students.map(x => `<option value="${esc(x.id)}" ${x.id === ui.activeStudentId ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+        const matches = badgesMatches(), current = getStudent();
+        const shown = current && !matches.includes(current) ? [current, ...matches] : matches;
+        sel.innerHTML = shown.map(x => `<option value="${esc(x.id)}" ${x.id === ui.activeStudentId ? "selected" : ""}>${esc(x.name)}${x.suspended ? " (موقوف)" : ""}</option>`).join("")
+          + (matches.length ? "" : `<option disabled>لا توجد نتائج</option>`);
       }
       const s = getStudent(), body = document.getElementById("badgesPageBody");
       if (!s) { document.getElementById("badgesSummary").textContent = ""; body.innerHTML = `<div class="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">اختر طالباً لعرض شاراته</div>`; return; }
       normStudent(s);
       const auto = computeAutoBadges(s);
-      const manual = MANUAL_BASE.map(b => ({ ...b, manual: true, unlocked: s.badges.includes(b.id), toggle: `toggleBadge('${b.id}')` }));
-      manual.push({ manual: true, id: "assistant", icon: "⭐", name: "مساعد اليوم", desc: "للطالب المساعد للمعلم (تنتهي في اليوم التالي)", color: "amber", unlocked: isAssistantToday(s), toggle: "toggleAssistant(null)" });
-      s.customBadges.forEach(c => manual.push({ manual: true, custom: true, id: c.id, icon: c.icon, name: c.name, desc: c.desc || "شارة مخصصة", color: c.color, unlocked: s.badges.includes(c.id), toggle: `toggleBadge('${esc(c.id)}')` }));
+      const manual = MANUAL_BASE.map(b => ({ ...b, manual: true, unlocked: s.badges.includes(b.id), toggle: `data-action="toggleBadge" data-id="${esc(b.id)}"` }));
+      manual.push({ manual: true, id: "assistant", icon: "⭐", name: "مساعد اليوم", desc: "للطالب المساعد للمعلم (تنتهي في اليوم التالي)", color: "amber", unlocked: isAssistantToday(s), toggle: 'data-action="toggleAssistant"' });
+      s.customBadges.forEach(c => manual.push({ manual: true, custom: true, id: c.id, icon: c.icon, name: c.name, desc: c.desc || "شارة مخصصة", color: c.color, unlocked: s.badges.includes(c.id), toggle: `data-action="toggleBadge" data-id="${esc(c.id)}"` }));
       const cats = [["mastery", "شارات الإتقان التلقائية"], ["juz", "شارات الإنجاز والحفظ"], ["streak", "شارات الحماس والالتزام (تلقائية)"]];
       const unlocked = auto.concat(manual).filter(c => c.unlocked).length, total = auto.length + manual.length;
       document.getElementById("badgesSummary").textContent = `${s.name}: ${unlocked} من ${total} شارة مكتسبة`;
@@ -1888,36 +1990,43 @@
 
     // ---- Leaderboard ----
     function computeLeaderboard(students) {
-      return students.map(s => {
+      return students.filter(s => s.hidden !== true && s.suspended !== true).map(s => {
         normStudent(s);
         const rows = []; let total = 0;
-        s.plans.forEach(p => p.rows.forEach(r => { total++; if (r.grade) rows.push({ d: r.date || "", g: r.grade, m: Number(r.memErr) || 0, t: Number(r.tajErr) || 0, k: r.type || "" }); }));
+        s.plans.forEach(p => p.rows.forEach(r => { total++; if (r.grade) rows.push({ d: r.date || "", g: r.grade, m: Number(r.memErr) || 0, t: Number(r.tajErr) || 0, k: r.type || "", sp: Number(p.split) || 1, c: r.custom === true }); }));
         return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, autoBadges: s.autoBadges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total };
       });
     }
-    function scoreEntry(x, lb, start) {
+    function scoreEntry(x, lb, start, period) {
       const w = lb.weights, inP = d => !start || (d || "") >= start;
       let pts, hifz = 0, review = 0, excellent = 0, errors = 0;
-      if (Array.isArray(x.rows)) {
+      const agg = x.periods && x.periods[period];   // مجاميع جاهزة من السيرفر (الطالب)
+      if (agg) { hifz = Number(agg.hifz) || 0; review = Number(agg.review) || 0; excellent = Number(agg.excellent) || 0; errors = Number(agg.errors) || 0; }
+      else if (Array.isArray(x.rows)) {
         x.rows.filter(r => inP(r.d)).forEach(r => {
-          if (String(r.k).includes("مراجعة")) review++; else hifz++;
-          if (r.g === "ممتاز") excellent++;
+          const frac = pageFraction(r.sp, r.c);
+          if (String(r.k).includes("مراجعة")) review += frac; else hifz += frac;
+          if (r.g === "ممتاز") excellent += frac;   // بالصفحات، لا بعدد الأسطر
           errors += (Number(r.m) || 0) + (Number(r.t) || 0);
         });
       } else { hifz = Number(x.done) || 0; excellent = Number(x.excellent) || 0; errors = (Number(x.memErr) || 0) + (Number(x.tajErr) || 0); }   // سيرفر قديم
-      pts = start ? (x.pointsLog || []).filter(l => inP(l.d)).reduce((a, l) => a + (Number(l.v) || 0), 0) : (Number(x.points) || 0);
-      const streak = start ? 0 : (Number(x.streak) || 0), badges = start ? 0 : new Set([].concat(Array.isArray(x.badges) ? x.badges.map(b => b === "flame" ? "streak7" : b) : [], Array.isArray(x.autoBadges) ? x.autoBadges : [])).size, done = hifz + review;
+      hifz = Math.round(hifz * 10000) / 10000;   // ثلاثة أثلاث = صفحة واحدة تماماً
+      review = Math.round(review * 10000) / 10000;
+      excellent = Math.round(excellent * 10000) / 10000;
+      pts = agg ? (Number(agg.pts) || 0) : start ? (x.pointsLog || []).filter(l => inP(l.d)).reduce((a, l) => a + (Number(l.v) || 0), 0) : (Number(x.points) || 0);
+      const streak = start ? 0 : (Number(x.streak) || 0), badges = start ? 0 : new Set([].concat(Array.isArray(x.badges) ? x.badges.map(b => b === "flame" ? "streak7" : b) : [], Array.isArray(x.autoBadges) ? x.autoBadges : [])).size, done = Math.round((hifz + review) * 10000) / 10000;
       const overall = w.points * pts + w.hifz * hifz + w.review * review + w.excellent * excellent + w.streak * streak + w.badge * badges - w.error * errors;
-      return { pts, hifz, review, done, excellent, errors, streak, badges, pct: x.total ? Math.round((Array.isArray(x.rows) ? x.rows.length : (Number(x.done) || 0)) / x.total * 100) : 0,
-        overall: Math.round(overall * 10) / 10 };
+      return { pts, hifz, review, done, excellent, errors, streak, badges, pct: x.total ? Math.round((agg ? Number(x.doneCount) || 0 : Array.isArray(x.rows) ? x.rows.length : (Number(x.done) || 0)) / x.total * 100) : 0,
+        overall: Math.round(overall * 100) / 100 };
     }
+    function onLbSearch(v) { ui.lbSearch = v; setSearchInput("lbSearchInput", v); renderLeaderboard(); }
     function renderLeaderboard() {
       const lb = getLb(), period = PERIOD_LABELS[ui.lbPeriod] ? ui.lbPeriod : lb.period, start = periodStart(period);
       const me = isStudentSession() ? activeAccountCreds.studentId : null;
-      const src = isStudentSession() ? serverLeaderboard : computeLeaderboard(appState.students);
+      const src = isStudentSession() ? serverLeaderboard.filter(x => !x.hidden && !x.suspended) : computeLeaderboard(appState.students);
       const metric = { overall: r => r.overall, points: r => r.pts, progress: r => r.done, streak: r => r.streak, errors: r => r.errors };
-      const unit = { overall: "نتيجة", points: "نقطة", progress: "مقطع", streak: "🔥", errors: "خطأ" };
-      const rows = src.map(x => ({ ...x, ...scoreEntry(x, lb, start) }));
+      const unit = { overall: "نتيجة", points: "نقطة", progress: "صفحة", streak: "🔥", errors: "خطأ" };
+      const rows = src.map(x => ({ ...x, ...scoreEntry(x, lb, start, period) }));
       rows.sort((a, b) => lb.mode === "errors" ? (a.errors - b.errors || b.done - a.done) : (metric[lb.mode](b) - metric[lb.mode](a) || b.overall - a.overall)
         || b.excellent - a.excellent || String(a.name).localeCompare(String(b.name), "ar"));
       document.getElementById("lbDesc").textContent = "المعيار: " + MODE_LABELS[lb.mode] + " — الفترة: " + PERIOD_LABELS[period] + (start && lb.mode !== "overall" ? "" : "");
@@ -1929,11 +2038,14 @@
         return;
       }
       const icons = x => { const defs = BADGES.concat(x.customBadges || []); return (Array.isArray(x.badges) ? x.badges : []).map(id => (defs.find(b => b.id === id) || {}).icon || "").join(""); };
-      const sub = x => `إنجاز ${x.pct}% • ممتاز ${x.excellent} • أخطاء ${x.errors} • نقاط ${x.pts}${x.streak ? " • 🔥" + x.streak : ""} ${esc(icons(x))}`;
+      const sub = x => `إنجاز ${x.pct}% • امتياز ${fmt2(x.excellent)} • أخطاء ${x.errors} • نقاط ${x.pts}${x.streak ? " • 🔥" + x.streak : ""} ${esc(icons(x))}`;
       const medals = ["🥇", "🥈", "🥉"];
       const bg = ["bg-gradient-to-b from-amber-200 to-amber-400 border-amber-500", "bg-gradient-to-b from-slate-200 to-slate-300 border-slate-400", "bg-gradient-to-b from-orange-200 to-orange-300 border-orange-400"];
       const pad = ["py-6 sm:py-8", "py-4 sm:py-5", "py-3 sm:py-4"];
-      const top = rows.slice(0, 3);
+      rows.forEach((x, i) => { x.rank = i + 1; });   // الترتيب الحقيقي يبقى ثابتاً أثناء البحث
+      const searching = !!normalizeArabic(ui.lbSearch);
+      const top = searching ? [] : rows.slice(0, 3);
+      const listed = searching ? rows.filter(x => matchesName(x.name, ui.lbSearch)) : rows.slice(3);
       const order = top.length === 3 ? [1, 0, 2] : top.map((_, i) => i);   // الثاني — الأول — الثالث
       pod.innerHTML = order.map(i => {
         const x = top[i];
@@ -1941,17 +2053,18 @@
           <div class="text-3xl sm:text-4xl">${medals[i]}</div>
           <div class="font-extrabold text-slate-900 text-sm sm:text-base mt-1 break-words">${esc(x.name)}</div>
           ${isAssistantToday(x) ? `<div class="mt-1">${ASSIST_BADGE}</div>` : ""}
-          <div class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">${metric[lb.mode](x)} <span class="text-sm">${unit[lb.mode]}</span></div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">${fmt2(metric[lb.mode](x))} <span class="text-sm">${unit[lb.mode]}</span></div>
           <div class="text-[11px] text-slate-700 mt-1">${sub(x)}</div></div>`;
       }).join("");
-      list.innerHTML = rows.slice(3).map((x, k) => `<div class="bg-white border ${me === x.id ? "border-emerald-500 ring-2 ring-emerald-300" : "border-slate-200"} rounded-2xl p-3 flex items-center gap-3">
-          <div class="w-9 h-9 shrink-0 rounded-full bg-emerald-900 text-white font-extrabold text-sm flex items-center justify-center">${k + 4}</div>
+      list.innerHTML = listed.map(x => `<div class="bg-white border ${me === x.id ? "border-emerald-500 ring-2 ring-emerald-300" : "border-slate-200"} rounded-2xl p-3 flex items-center gap-3">
+          <div class="w-9 h-9 shrink-0 rounded-full bg-emerald-900 text-white font-extrabold text-sm flex items-center justify-center">${x.rank}</div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-sm text-slate-800">${esc(x.name)}</span>${isAssistantToday(x) ? ASSIST_BADGE : ""}</div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${x.pct}%"></div></div>
             <div class="text-[11px] text-slate-500 mt-1">${sub(x)}</div>
           </div>
-          <div class="shrink-0 text-center"><div class="text-lg font-extrabold text-sky-700">${metric[lb.mode](x)}</div><div class="text-[10px] font-bold text-slate-400">${unit[lb.mode]}</div></div></div>`).join("");
+          <div class="shrink-0 text-center"><div class="text-lg font-extrabold text-sky-700">${fmt2(metric[lb.mode](x))}</div><div class="text-[10px] font-bold text-slate-400">${unit[lb.mode]}</div></div></div>`).join("")
+        || (searching ? `<div class="p-6 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد نتائج</div>` : "");
     }
 
 
@@ -1966,12 +2079,27 @@
       document.getElementById("acctPassword").value = "";
       document.getElementById("acctExisting").textContent = "جاري التحميل...";
       document.getElementById("btnDeleteAcct").classList.add("hidden");
+      renderAcctSuspend();
       openModal("studentAccountModal");
       try {
         const r = await callQuranApi({ action: "list_students", username: activeAccountCreds.username, token: activeAccountCreds.token });
         acctCache = {}; (r.accounts || []).forEach(a => { acctCache[a.student_id] = a.username; });
         renderAcctExisting();
       } catch (e) { document.getElementById("acctExisting").textContent = e.message || "تعذر تحميل الحسابات"; }
+    }
+    function renderAcctSuspend() {
+      const off = isSuspended(getStudent(acctStudentId));
+      const state = document.getElementById("acctSuspendState"), btn = document.getElementById("btnToggleSuspend");
+      state.textContent = off ? "الحساب موقوف" : "الحساب نشط";
+      state.className = "text-xs font-bold " + (off ? "text-slate-400" : "text-emerald-800");
+      btn.textContent = off ? "إعادة التفعيل" : "إيقاف الطالب";
+      btn.className = "shrink-0 min-h-[40px] px-3 rounded-xl border text-xs font-extrabold " + (off ? "bg-emerald-700 border-emerald-700 text-white" : "bg-rose-50 border-rose-200 text-rose-700");
+    }
+    async function toggleSuspendFromAccountModal() {
+      const s = getStudent(acctStudentId); if (!s) return;
+      const done = setStudentSuspended(s.id, !isSuspended(s));
+      renderAcctSuspend();
+      await done;
     }
     function renderAcctExisting(extra) {
       const u = acctCache[acctStudentId];
@@ -2012,15 +2140,26 @@
     // =========================================================================
     function setQuickLogToday() { document.getElementById("quickLogDateFilter").value = todayStr(); renderQuickLog(); }
     function clearQuickLogDateFilter() { document.getElementById("quickLogDateFilter").value = ""; renderQuickLog(); }
+    // لا نستخدم getStudent("") هنا لأنها ترجع الطالب النشط
+    function quickStudent() {
+      const id = document.getElementById("quickAddStudent").value;
+      return activeStudents().find(s => s.id === id) || null;
+    }
     function populateQuickStudents() {
       const sel = document.getElementById("quickAddStudent");
       const cur = sel.value || ui.activeStudentId;
-      sel.innerHTML = appState.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
-      if (appState.students.some(s => s.id === cur)) sel.value = cur;
+      const list = activeStudents().filter(s => matchesName(s.name, ui.quickSearch));
+      sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
+        || `<option value="">لا توجد نتائج</option>`;
+      if (list.some(s => s.id === cur)) sel.value = cur;
       populateQuickStudentRows();
     }
+    function onQuickSearch(v) {
+      ui.quickSearch = v; setSearchInput("quickStudentSearch", v);
+      populateQuickStudents();
+    }
     function populateQuickStudentRows() {
-      const s = getStudent(document.getElementById("quickAddStudent").value);
+      const s = quickStudent();
       const sel = document.getElementById("quickAddRow");
       if (!s) { sel.innerHTML = `<option value="">لا توجد مقاطع متبقية</option>`; return; }
       const opts = [];
@@ -2028,7 +2167,7 @@
       sel.innerHTML = opts.length ? opts.slice(0, 400).join("") : `<option value="">لا توجد مقاطع متبقية</option>`;
     }
     function submitQuickLogEntry() {
-      const s = getStudent(document.getElementById("quickAddStudent").value);
+      const s = quickStudent();
       const v = document.getElementById("quickAddRow").value;
       if (!s || !v) { showToast("اختر الطالب والمقطع أولاً", true); return; }
       const [pi, ri] = v.split(":").map(Number);
@@ -2053,7 +2192,7 @@
       document.getElementById("quickTeacherName").textContent = appState.settings.teacher;
       const date = document.getElementById("quickLogDateFilter").value;
       const entries = [];
-      appState.students.forEach(s => s.plans.forEach(p => p.rows.forEach(r => { if (r.grade && (!date || r.date === date)) entries.push({ s, r }); })));
+      activeStudents().forEach(s => s.plans.forEach(p => p.rows.forEach(r => { if (r.grade && (!date || r.date === date)) entries.push({ s, r }); })));
       entries.sort((a, b) => a.s.name.localeCompare(b.s.name, "ar") || (a.r.date || "").localeCompare(b.r.date || ""));
       const tick = c => c ? `<span class="text-emerald-700 font-extrabold text-base">✓</span>` : "";
       const tb = document.getElementById("quickLogTableBody"), mc = document.getElementById("mobileQuickLogCards");
@@ -2069,8 +2208,8 @@
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.type === "حفظ")}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.type === "مراجعة")}</td>
         <td class="py-1.5 px-3 border-l border-slate-200">${esc(r.label)}${date ? "" : ` <span class="text-[11px] text-slate-400">(${esc(r.date)})</span>`}</td>
-        <td class="py-1.5 px-2 text-center border-l border-slate-200 text-rose-700 font-bold">${r.memErr || ""}</td>
-        <td class="py-1.5 px-2 text-center border-l border-slate-200 text-amber-700 font-bold">${r.tajErr || ""}</td>
+        <td class="py-1.5 px-2 text-center border-l border-slate-200 text-rose-700 font-bold">${Number(r.memErr) || 0}</td>
+        <td class="py-1.5 px-2 text-center border-l border-slate-200 text-amber-700 font-bold">${Number(r.tajErr) || 0}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.grade === "ممتاز")}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.grade === "جيد" || r.grade === "جيد جداً")}${r.grade === "جيد جداً" ? `<div class="text-[10px] text-sky-700">جداً</div>` : ""}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.grade === "إعادة")}</td>
@@ -2078,7 +2217,7 @@
       mc.innerHTML = entries.map(({ s, r }) => `<div class="bg-white border border-slate-200 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-1"><span class="font-bold text-slate-800">${esc(s.name)}</span><span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${gradeCls(r.grade)}">${esc(r.grade)}</span></div>
         <div class="text-sm text-slate-700">${esc(r.label)}</div>
-        <div class="flex flex-wrap items-center gap-2 mt-2 text-xs"><span class="px-2 py-1 rounded-lg bg-slate-100 font-bold">${esc(r.type)}</span><span class="text-rose-700 font-bold">حفظ: ${r.memErr}</span><span class="text-amber-700 font-bold">تجويد: ${r.tajErr}</span>${date ? "" : `<span class="text-slate-400">${esc(r.date)}</span>`}</div>
+        <div class="flex flex-wrap items-center gap-2 mt-2 text-xs"><span class="px-2 py-1 rounded-lg bg-slate-100 font-bold">${esc(r.type)}</span><span class="text-rose-700 font-bold">حفظ: ${Number(r.memErr) || 0}</span><span class="text-amber-700 font-bold">تجويد: ${Number(r.tajErr) || 0}</span>${date ? "" : `<span class="text-slate-400">${esc(r.date)}</span>`}</div>
         ${r.note ? `<div class="text-xs text-slate-500 mt-1.5">${esc(r.note)}</div>` : ""}</div>`).join("");
     }
 
@@ -2116,10 +2255,10 @@
       } else fallback();
     }
     function applyRestoredData(parsed) {
-      const data = parsed.data || parsed;
+      const data = sanitizeData(parsed.data || parsed);
       if (!data || !Array.isArray(data.students)) throw new Error("bad");
-      appState = { settings: data.settings || appState.settings, students: data.students };
-      ui.activeStudentId = appState.students.length ? appState.students[0].id : null;
+      appState = { settings: data.settings || appState.settings, students: data.students, competitions: data.competitions || [] };
+      ui.activeStudentId = firstStudentId();
       ui.activePlanIndex = 0;
       saveState(); closeModal("backupModal"); renderAll(); showToast("تمت استعادة البيانات بنجاح");
     }
@@ -2169,10 +2308,275 @@
       if (ui.view === "quickLog") renderQuickLog();
       if (ui.view === "leaderboard") renderLeaderboard();
       if (ui.view === "badges") renderBadges();
+      updateCompNav();
+      if (ui.view === "competitions") renderCompetitions();
     }
+    // =========================================================================
+    // المسابقات القرآنية — appState.competitions (مستقلة عن student.plans)
+    // =========================================================================
+    const cq = { id: null, tab: "board", sid: null, juz: 0, filter: "all", search: "", find: "", sel: [], juzs: [], edit: null };
+    const $c = id => document.getElementById(id);
+    const isSt = () => isStudentSession();
+    const comps = () => Array.isArray(appState.competitions) ? appState.competitions : (appState.competitions = []);
+    const shownComps = () => isSt() ? comps().filter(c => c.visible) : comps();
+    const comp = () => shownComps().find(c => c.id === cq.id) || shownComps()[0] || null;
+    const cStudent = id => appState.students.find(s => s.id === id);
+    const cName = e => (cStudent(e.studentId) || {}).name || e.name || "طالب محذوف";
+    const cCircle = e => (cStudent(e.studentId) || {}).circle || e.circle || "";
+    const cEntries = c => isSt() ? (c.myEntry ? [c.myEntry] : []) : (c.entries || (c.entries = []));
+    const cEntry = () => { const c = comp(); if (!c) return null; const l = cEntries(c); return l.find(e => e.studentId === cq.sid) || l[0] || null; };
+    const cPlan = () => { const e = cEntry(); return e ? e.plans.find(p => p.juz === cq.juz) || e.plans[0] || null : null; };
+
+    function compRows(juz, split) {
+      const j = JUZ[juz - 1], rows = [], ord = split === 3 ? ["الثلث الأول", "الثلث الثاني", "الثلث الثالث"] : split === 2 ? ["النصف الأول", "النصف الثاني"] : ["الصفحة كاملة"];
+      const unit = split === 3 ? "ثلث صفحة" : split === 2 ? "نصف صفحة" : "صفحة كاملة";
+      for (let p = j.start; p <= j.end; p++) {
+        const add = (key, stage, text) => rows.push({ id: uid(), page: p, stageKey: key, stage, isFullPage: key === "full", label: `${surahLabelForPage(p)} — ${text} (ص ${p})`, date: "", grade: "", memErr: 0, tajErr: 0, note: "", teacher: "" });
+        ord.forEach((o, k) => { add("hifz" + (k + 1), "حفظ " + unit, "حفظ " + o); if (split > 1) add("rec" + (k + 1), "تسميع " + unit, "تسميع " + o); });
+        add("full", "تسميع صفحة كاملة", "تسميع الصفحة كاملة");
+      }
+      return rows;
+    }
+    // نقاط عادلة مهما كان التقسيم (تطابق دالة SQL)
+    function compMetrics(plans) {
+      const m = { done: 0, total: 0, fullPages: 0, totalPages: 0, excellent: 0, memErr: 0, tajErr: 0, points: 0 };
+      (plans || []).forEach(pl => {
+        const split = Number(pl.split) || 2; let pts = 0;
+        pl.rows.forEach(r => {
+          const mem = Number(r.memErr) || 0, taj = Number(r.tajErr) || 0, ok = r.grade && r.grade !== "إعادة";
+          m.total++; if (r.grade) m.done++; if (r.isFullPage) m.totalPages++; m.memErr += mem; m.tajErr += taj;
+          if (ok) {
+            if (r.isFullPage) { m.fullPages++; pts += 3; if (r.grade === "ممتاز") { pts += 2; m.excellent++; } }
+            else if (r.stageKey.startsWith("h")) pts += split === 1 ? 5 : 2 / split;
+            else pts += 3 / split;
+          }
+          pts -= (mem + taj) * 0.5;
+        });
+        m.points += Math.max(0, Math.round(pts * 10) / 10);
+      });
+      m.points = Math.round(m.points * 10) / 10;
+      m.pct = m.total ? Math.round(m.done / m.total * 100) : 0;
+      return m;
+    }
+    function compRanking(c) {
+      const list = isSt() ? (c.standings || []).slice() : cEntries(c).map(e => ({ studentId: e.studentId, name: cName(e), circle: cCircle(e), juzs: e.juzs, ...compMetrics(e.plans) }));
+      return list.sort((a, b) => b.points - a.points || b.fullPages - a.fullPages || (a.memErr + a.tajErr) - (b.memErr + b.tajErr) || String(a.name).localeCompare(String(b.name), "ar"));
+    }
+
+    function updateCompNav() {
+      const hide = isSt() && !shownComps().length;
+      ["btnViewCompetitions", "bottomNavCompetitions"].forEach(id => $c(id).style.display = hide ? "none" : "");
+      if (hide && ui.view === "competitions") switchMainView("students");
+    }
+    const cBtn = (on) => "min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap border " + (on ? "bg-emerald-800 text-white border-emerald-900" : "bg-white text-slate-700 border-slate-200");
+    const cInp = "min-h-[40px] border border-slate-300 rounded-xl px-3 text-sm bg-white";
+    const cCard = "bg-white border border-slate-200 rounded-2xl shadow-sm p-4";
+
+    function renderCompetitions() {
+      const box = $c("viewCompetitions"), c = comp();
+      cq.id = c ? c.id : null;
+      const bar = `<div class="flex gap-2 overflow-x-auto pb-1 no-print">${shownComps().map(x => `<button data-action="openComp" data-id="${esc(x.id)}" class="${cBtn(x.id === cq.id)}"><i class="fa-solid fa-trophy"></i> ${esc(x.title)}${isSt() ? "" : x.visible ? " • ظاهرة" : " • مخفية"}</button>`).join("")}<button onclick="openCompForm()" class="teacher-only ${cBtn(false)}">+ مسابقة جديدة</button></div>`;
+      if (!c) { box.innerHTML = bar + `<div class="${cCard} text-center py-12 text-slate-500">لا توجد مسابقات بعد</div>`; return; }
+      const rank = compRanking(c);
+      box.innerHTML = bar + `<div class="${cCard} space-y-3">
+        <div class="flex flex-wrap justify-between gap-3"><div>
+          <h2 class="quran-title text-2xl font-bold text-emerald-950">${esc(c.title)}</h2>
+          <p class="text-sm text-slate-600">${esc(c.subtitle)}</p>
+          <p class="text-xs text-slate-500">من <b dir="ltr">${esc(c.startDate)}</b> إلى <b dir="ltr">${esc(c.endDate)}</b></p>
+          ${c.prizes ? `<p class="text-sm font-bold text-amber-700 whitespace-pre-line">🎁 ${esc(c.prizes)}</p>` : ""}</div>
+          <div id="cCd" class="self-center bg-emerald-950 text-amber-300 rounded-xl px-4 py-2 font-extrabold text-sm"></div></div>
+        <div class="teacher-only flex flex-wrap items-center gap-2 no-print">
+          <label class="${cBtn(false)} flex items-center gap-2"><input type="checkbox" ${c.visible ? "checked" : ""} onchange="toggleCompVisible()"> إظهار المسابقة للطلاب</label>
+          <button onclick="openCompPicker()" class="${cBtn(true)}">+ إضافة متسابقين</button>
+          <button onclick="openCompForm(true)" class="${cBtn(false)}">تعديل</button>
+          <button onclick="deleteComp()" class="${cBtn(false)} !text-rose-700">حذف</button></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-bold text-slate-500">${[["المتسابقون", rank.length], ["صفحات كاملة", rank.reduce((a, x) => a + x.fullPages, 0)], ["نسبة الإنجاز", (rank.length ? Math.round(rank.reduce((a, x) => a + x.pct, 0) / rank.length) : 0) + "%"], ["إجمالي النقاط ⭐", fmtNum(rank.reduce((a, x) => a + x.points, 0))]].map(k => `<div class="bg-emerald-50 rounded-xl p-2">${k[0]}<div class="text-xl text-emerald-900">${k[1]}</div></div>`).join("")}</div>
+        <div class="flex gap-2 no-print"><button onclick="cSet({tab:'board'})" class="${cBtn(cq.tab === "board")}">لوحة الترتيب والمتسابقون</button><button onclick="cSet({tab:'track'})" class="${cBtn(cq.tab === "track")}">متابعة مراحل الحفظ والتسميع</button></div></div>
+        <div id="cBody" class="space-y-3"></div>`;
+      tickComp();
+      cq.tab === "board" ? renderCompBoard(rank) : renderCompTrack();
+    }
+    function cSet(o) { Object.assign(cq, o); renderCompetitions(); }
+
+    function renderCompBoard(rank) {
+      const top = rank.slice(0, 3), order = top.length === 3 ? [1, 0, 2] : top.map((_, i) => i);
+      const bg = ["bg-amber-300 py-7", "bg-slate-200 py-5", "bg-orange-200 py-3"];
+      $c("cBody").innerHTML = `<div class="flex items-end justify-center gap-2">${order.map(i => `<div class="flex-1 max-w-[220px] min-w-0 rounded-t-2xl text-center px-2 ${bg[i]}"><div class="text-3xl">${["🥇", "🥈", "🥉"][i]}</div><div class="font-extrabold text-sm truncate">${esc(top[i].name)}</div><div class="font-extrabold text-emerald-950">${fmtNum(top[i].points)} نقطة</div></div>`).join("")}</div>`
+        + (rank.length ? rank.map((x, i) => `<div class="${cCard} flex flex-wrap items-center gap-3"><b class="w-9 h-9 rounded-full bg-emerald-900 text-white flex items-center justify-center">${i + 1}</b>
+          <div class="flex-1 min-w-0"><div class="font-extrabold text-sm">${esc(x.name)} <span class="text-[11px] text-slate-400">${esc(x.circle)}</span></div>
+          <div class="text-[11px] text-slate-500">الأجزاء: ${(x.juzs || []).map(Number).join("، ")} • الإنجاز ${x.pct}% • صفحات ${x.fullPages}/${x.totalPages} • ممتاز ${x.excellent} • أخطاء ${x.memErr + x.tajErr}</div>
+          <div class="h-1.5 bg-slate-100 rounded-full mt-1"><div class="h-full bg-emerald-600 rounded-full" style="width:${Number(x.pct)}%"></div></div></div>
+          <b class="text-sky-700">${fmtNum(x.points)} ⭐</b>
+          ${!isSt() || (comp().myEntry && comp().myEntry.studentId === x.studentId) ? `<button data-action="trackStudent" data-id="${esc(x.studentId)}" class="${cBtn(false)}">متابعة الجدول</button>` : ""}</div>`).join("") : `<div class="${cCard} text-center text-slate-400">لا يوجد متسابقون بعد</div>`);
+    }
+
+    function renderCompTrack() {
+      const c = comp(), e = cEntry(), box = $c("cBody");
+      if (!e) { box.innerHTML = `<div class="${cCard} text-center text-slate-400">${isSt() ? "لست مشاركاً في هذه المسابقة" : "أضف متسابقين أولاً"}</div>`; return; }
+      const pl = cPlan(); cq.sid = e.studentId; cq.juz = pl ? pl.juz : 0;
+      box.innerHTML = `<div class="teacher-only flex flex-wrap gap-2 no-print"><select onchange="cSet({sid:this.value,juz:0})" class="${cInp} flex-1">${cEntries(c).map(x => `<option value="${esc(x.studentId)}" ${x === e ? "selected" : ""}>${esc(cName(x))}</option>`).join("")}</select>
+          <button data-action="openCompPicker" data-id="${esc(e.studentId)}" class="${cBtn(false)}">تعديل أجزاء الطالب</button><button onclick="removeCompEntry()" class="${cBtn(false)} !text-rose-700">إزالة</button></div>
+        <div class="font-extrabold text-emerald-950">${esc(cName(e))} — ${pl ? SPLIT_LABELS[pl.split] : ""}</div>
+        <div id="cStats" class="text-xs font-bold text-slate-600"></div>
+        <div class="flex gap-2 overflow-x-auto no-print">${e.plans.map(p => `<button onclick="cSet({juz:${Number(p.juz)}})" class="${cBtn(p === pl)}">جزء ${esc(JUZ[p.juz - 1].name)} (${Number(p.juz)})</button>`).join("")}</div>
+        <div class="flex flex-wrap gap-2 no-print"><input value="${esc(cq.search)}" oninput="cq.search=this.value;renderCompRows()" placeholder="بحث برقم الصفحة أو اسم السورة..." class="${cInp} flex-1 min-w-[200px]">
+          ${[["all", "الكل"], ["pending", "المتبقي"], ["done", "المنجز"], ["full", "الصفحة كاملة فقط"]].map(f => `<button onclick="cSet({filter:'${f[0]}'})" class="${cBtn(cq.filter === f[0])}">${f[1]}</button>`).join("")}</div>
+        <div id="cRows"></div>`;
+      renderCompRows();
+    }
+
+    function compStats() {
+      const pl = cPlan(), el = $c("cStats"); if (!pl || !el) return;
+      const m = compMetrics([pl]);
+      el.textContent = `الإنجاز ${m.pct}% (${m.done}/${m.total}) • صفحات كاملة ${m.fullPages}/${m.totalPages} • أخطاء الحفظ ${m.memErr} • أخطاء التجويد ${m.tajErr} • نقاط الجزء ${fmtNum(m.points)} ⭐`;
+    }
+
+    function renderCompRows() {
+      const pl = cPlan(), box = $c("cRows"); if (!pl || !box) return;
+      compStats();
+      const q = normalizeArabic(cq.search), dis = canWrite() ? "" : "disabled";
+      const list = pl.rows.map((r, i) => ({ r, i })).filter(({ r }) => !(cq.filter === "pending" && r.grade) && !(cq.filter === "done" && !r.grade) && !(cq.filter === "full" && !r.isFullPage) && (!q || normalizeArabic(r.label).includes(q) || String(r.page).includes(q)));
+      const f = (r, i, k, type, cls, ph) => `<input ${dis} type="${type}" ${type === "number" ? 'min="0"' : ""} value="${esc(r[k])}" placeholder="${ph || ""}" aria-label="${ph || k}" onchange="updateCompRow(${i},'${k}',this.value)" class="border border-slate-200 rounded-lg px-1.5 py-1.5 text-sm bg-white ${cls}">`;
+      const grade = (r, i) => `<select ${dis} onchange="updateCompRow(${i},'grade',this.value)" class="w-full border rounded-lg py-1.5 text-xs font-bold ${gradeCls(r.grade)}"><option value="">—</option>${GRADES.map(g => `<option ${r.grade === g ? "selected" : ""}>${g}</option>`).join("")}</select>`;
+      const pill = r => `<span class="px-2 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${r.isFullPage ? "bg-amber-100 text-amber-900" : r.stageKey[0] === "h" ? "bg-sky-100 text-sky-900" : "bg-emerald-100 text-emerald-900"}">${r.isFullPage ? "★ " : ""}${esc(r.stage)}</span>`;
+      const gold = r => r.isFullPage ? "bg-amber-50" : "";
+      const sep = (x, k) => k && list[k - 1].r.page !== x.r.page;
+      if (!list.length) { box.innerHTML = `<div class="${cCard} text-center text-slate-400">لا توجد مقاطع مطابقة</div>`; return; }
+      // يُبنى عرض واحد فقط حسب عرض الشاشة
+      box.innerHTML = window.matchMedia("(min-width:768px), print").matches
+        ? `<div class="${cCard} !p-0 overflow-x-auto"><table class="w-full text-right text-sm"><thead class="bg-emerald-900 text-white text-xs"><tr>${["#", "المُقرَّر", "المرحلة", "التاريخ", "التقييم", "الأخطاء (حفظ / تجويد)", "الملاحظات", "المُسمِّع"].map(h => `<th class="p-2">${h}</th>`).join("")}</tr></thead><tbody>${list.map((x, k) => { const { r, i } = x; return `<tr class="border-t ${sep(x, k) ? "border-t-4 border-t-emerald-200" : ""} ${gold(r)}"><td class="p-2 text-center">${k + 1}</td><td class="p-2 font-semibold min-w-[190px]">${esc(r.label)}</td><td class="p-1 text-center">${pill(r)}</td><td class="p-1">${f(r, i, "date", "date", "")}</td><td class="p-1 min-w-[96px]">${grade(r, i)}</td><td class="p-1 whitespace-nowrap text-center">${f(r, i, "memErr", "number", "w-14")} ${f(r, i, "tajErr", "number", "w-14")}</td><td class="p-1">${f(r, i, "note", "text", "w-full min-w-[120px]")}</td><td class="p-1">${f(r, i, "teacher", "text", "w-24")}</td></tr>`; }).join("")}</tbody></table></div>`
+        : list.map((x, k) => {
+          const { r, i } = x;
+          const btn = g => `<button type="button" ${dis} onclick="updateCompRow(${i},'grade','${g}')" class="min-h-[44px] rounded-xl border-2 text-xs font-bold active:scale-95 ${r.grade === g ? gradeCls(g) + " ring-2 ring-offset-1 ring-emerald-600" : "bg-white border-slate-200 text-slate-500"}">${g}</button>`;
+          const step = (field, d) => `<button type="button" ${dis} onclick="adjustCompRowError(${i},'${field}',${d})" class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-lg font-bold active:scale-95">${d < 0 ? "−" : "+"}</button>`;
+          const counter = (label, field, color) => `<div class="flex-1 bg-slate-50 rounded-xl p-2 text-center"><div class="text-[11px] font-bold ${color} mb-1">${label}</div>
+            <div class="flex items-center justify-between gap-1">${step(field, -1)}<span class="text-xl font-extrabold">${Number(r[field]) || 0}</span>${step(field, 1)}</div></div>`;
+          const text = (field, ph) => `<input type="text" ${dis} value="${esc(r[field])}" placeholder="${ph}" aria-label="${ph}" onchange="updateCompRow(${i},'${field}',this.value)" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white">`;
+          return `${sep(x, k) ? '<hr class="my-4 border-emerald-300">' : ""}<div class="${r.isFullPage ? "bg-amber-50" : "bg-white"} border ${r.grade ? "border-emerald-300" : "border-slate-200"} rounded-2xl p-3 shadow-sm mb-3">
+            <div class="flex items-start gap-2 mb-2"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">${k + 1}</span>
+              <div class="flex-1 min-w-0"><div class="font-bold text-sm mb-1">${esc(r.label)}</div>${pill(r)}</div></div>
+            <div class="flex gap-1 mb-2"><input type="date" ${dis} value="${esc(r.date)}" onchange="updateCompRow(${i},'date',this.value)" class="min-w-0 flex-1 min-h-[44px] border border-slate-300 rounded-xl px-2 bg-white"><button type="button" ${dis} onclick="setCompRowToday(${i})" title="تاريخ اليوم" aria-label="تاريخ اليوم" class="shrink-0 w-11 min-h-[44px] rounded-xl bg-emerald-100 text-emerald-800"><i class="fa-solid fa-calendar-day"></i></button></div>
+            <div class="grid grid-cols-4 gap-1.5 mb-2">${GRADES.map(btn).join("")}</div>
+            <div class="flex gap-2 mb-2">${counter("أخطاء الحفظ", "memErr", "text-rose-600")}${counter("أخطاء التجويد", "tajErr", "text-amber-600")}</div>
+            <div class="space-y-2">${text("note", "ملاحظات...")}${text("teacher", "اسم المُسمِّع")}</div></div>`;
+        }).join("");
+    }
+
+    function updateCompRow(i, field, value) {
+      if (!canWrite()) return;
+      const pl = cPlan(); if (!pl || !pl.rows[i]) return;
+      const r = pl.rows[i];
+      if (field === "grade" && r.grade === value) value = "";
+      r[field] = field === "memErr" || field === "tajErr" ? Math.max(0, parseInt(value, 10) || 0) : value;
+      if (field === "grade" && value) { r.date = r.date || todayStr(); r.teacher = r.teacher || appState.settings.teacher; }
+      saveState();
+      field === "grade" ? renderCompetitions() : compStats();
+    }
+
+    function adjustCompRowError(i, field, delta) {
+      const pl = cPlan(); if (!canWrite() || !pl || !pl.rows[i]) return;
+      updateCompRow(i, field, Math.max(0, (Number(pl.rows[i][field]) || 0) + delta));
+      renderCompRows();
+    }
+    function setCompRowToday(i) {
+      if (!canWrite()) return;
+      updateCompRow(i, "date", todayStr());
+      renderCompRows();
+    }
+
+    function tickComp() {
+      const c = comp(), el = $c("cCd"); if (!c || !el) return;
+      const d = new Date(c.endDate + "T23:59:59") - new Date();
+      el.textContent = d > 0 ? `${Math.floor(d / 864e5)} يوم ${Math.floor(d / 36e5) % 24} ساعة ${Math.floor(d / 6e4) % 60} دقيقة ${Math.floor(d / 1e3) % 60} ثانية` : "انتهت مدة المسابقة";
+    }
+    setInterval(tickComp, 1000);
+
+    function cDone(msg) { saveState(); closeModal("competitionModal"); updateCompNav(); renderCompetitions(); if (msg) showToast(msg); }
+    function cDialog(title, html, save) {
+      $c("competitionModalBody").innerHTML = `<h3 class="font-bold text-lg text-emerald-950 mb-3">${title}</h3>${html}<div class="flex justify-end gap-2 mt-4"><button onclick="closeModal('competitionModal')" class="${cBtn(false)}">إلغاء</button><button onclick="${save}" class="${cBtn(true)}">حفظ</button></div>`;
+      openModal("competitionModal");
+    }
+    function openCompForm(editing) {
+      if (!canWrite()) return;
+      const c = editing ? comp() : null; cq.edit = c ? c.id : null;
+      const v = c || { title: "", subtitle: "", startDate: todayStr(), endDate: todayStr(), prizes: "", visible: false };
+      const f = (id, label, type, val) => `<label class="block text-xs font-bold mb-2">${label}<input id="${id}" type="${type}" value="${esc(val)}" class="${cInp} w-full"></label>`;
+      cDialog(c ? "تعديل المسابقة" : "مسابقة جديدة", f("cfTitle", "اسم المسابقة", "text", v.title) + f("cfSub", "وصف مختصر", "text", v.subtitle) + f("cfStart", "تاريخ البداية", "date", v.startDate) + f("cfEnd", "تاريخ النهاية", "date", v.endDate) + `<label class="block text-xs font-bold mb-2">الجوائز<textarea id="cfPrizes" class="${cInp} w-full">${esc(v.prizes)}</textarea></label><label class="text-sm font-bold"><input type="checkbox" id="cfVisible" ${v.visible ? "checked" : ""}> إظهار المسابقة للطلاب</label>`, "saveCompForm()");
+    }
+    function saveCompForm() {
+      const title = $c("cfTitle").value.trim(), startDate = $c("cfStart").value || todayStr(), endDate = $c("cfEnd").value || startDate;
+      if (!title) return showToast("أدخل اسم المسابقة", true);
+      if (endDate < startDate) return showToast("تاريخ النهاية قبل البداية", true);
+      let c = comps().find(x => x.id === cq.edit);
+      if (!c) { c = { id: "comp_" + uid(), createdAt: new Date().toISOString(), entries: [] }; comps().push(c); cq.id = c.id; }
+      Object.assign(c, { title, subtitle: $c("cfSub").value.trim(), startDate, endDate, prizes: $c("cfPrizes").value.trim(), visible: $c("cfVisible").checked });
+      cDone("تم حفظ المسابقة");
+    }
+    // sid موجود = تعديل متسابق واحد، وإلا إضافة جماعية
+    function openCompPicker(sid) {
+      const c = comp(); if (!c || !canWrite()) return;
+      const e = sid ? c.entries.find(x => x.studentId === sid) : null;
+      cq.edit = sid || null; cq.sel = sid ? [sid] : []; cq.juzs = e ? e.juzs.slice() : [30]; cq.find = "";
+      cDialog(e ? "تعديل أجزاء: " + esc(cName(e)) : "إضافة متسابقين بنفس الإعدادات",
+        (e ? "" : `<div class="flex gap-2 mb-2"><input oninput="cq.find=this.value;renderCompRoster()" placeholder="بحث عن طالب..." class="${cInp} flex-1"><button onclick="compSelectAll()" class="${cBtn(false)}">تحديد الكل</button><button onclick="cq.sel=[];renderCompRoster()" class="${cBtn(false)}">إلغاء التحديد</button></div><div id="cRoster" class="grid sm:grid-cols-2 gap-1 max-h-44 overflow-y-auto mb-3"></div>`)
+        + `<label class="block text-xs font-bold mb-2">نظام التقسيم ${e ? "(للأجزاء الجديدة)" : ""}<select id="cpSplit" class="${cInp} w-full">${[2, 3, 1].map(n => `<option value="${n}" ${e && e.split === n ? "selected" : ""}>${SPLIT_LABELS[n]}</option>`).join("")}</select></label><div id="cJuz" class="grid grid-cols-5 sm:grid-cols-6 gap-1"></div>`, "saveCompPicker()");
+      renderCompRoster(); renderCompJuz();
+    }
+    const compRoster = () => activeStudents().filter(s => !s.suspended && matchesName(s.name, cq.find));
+    function renderCompRoster() {
+      const el = $c("cRoster"); if (!el) return;
+      const has = new Set(comp().entries.map(e => e.studentId));
+      el.innerHTML = compRoster().map(s => `<label class="border rounded-xl p-2 text-xs font-bold"><input type="checkbox" ${cq.sel.includes(s.id) ? "checked" : ""} data-action="compSelect" data-id="${esc(s.id)}"> ${esc(s.name)} ${has.has(s.id) ? '<span class="text-amber-700">(مشارك)</span>' : ""}</label>`).join("");
+    }
+    function renderCompJuz() { $c("cJuz").innerHTML = JUZ.map(j => `<button onclick="compToggle('juzs',${j.n})" class="${cBtn(cq.juzs.includes(j.n))} !px-1">ج ${j.n}</button>`).join(""); }
+    function compToggle(key, v) { const a = cq[key], i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); key === "juzs" ? renderCompJuz() : renderCompRoster(); }
+    function compSelectAll() { cq.sel = [...new Set(cq.sel.concat(compRoster().map(s => s.id)))]; renderCompRoster(); }
+    function saveCompPicker() {
+      const c = comp(), split = Number($c("cpSplit").value), juzs = cq.juzs.slice().sort((a, b) => a - b);
+      if (!cq.sel.length || !juzs.length) return showToast("اختر طالباً وجزءاً على الأقل", true);
+      const apply = () => {
+        cq.sel.forEach(id => {
+          let e = c.entries.find(x => x.studentId === id); const s = cStudent(id);
+          if (!e) c.entries.push(e = { studentId: id, name: s.name, circle: s.circle || "", juzs: [], split, plans: [] });
+          // الإضافة الجماعية تدمج ولا تحذف، والتعديل الفردي يطابق الاختيار
+          const want = cq.edit ? juzs : [...new Set(e.juzs.concat(juzs))].sort((a, b) => a - b);
+          e.plans = want.map(j => e.plans.find(p => p.juz === j) || { juz: j, split, rows: compRows(j, split) });
+          e.juzs = want; e.split = split;
+        });
+        cDone("تم حفظ المتسابقين");
+      };
+      const e = cq.edit && c.entries.find(x => x.studentId === cq.edit);
+      if (e && e.plans.some(p => !juzs.includes(p.juz) && p.rows.some(r => r.grade || r.note))) askConfirm("حذف أجزاء", "الأجزاء التي أزلتها فيها إنجاز سيُحذف. متابعة؟", apply);
+      else apply();
+    }
+    function toggleCompVisible() { const c = comp(); if (!c || !canWrite()) return; c.visible = !c.visible; cDone(c.visible ? "المسابقة ظاهرة للطلاب" : "المسابقة مخفية"); }
+    function deleteComp() { const c = comp(); askConfirm("حذف المسابقة", `حذف "${c.title}" وكل جداولها نهائياً؟`, () => { appState.competitions = comps().filter(x => x !== c); cDone("تم الحذف"); }); }
+    function removeCompEntry() { const c = comp(), e = cEntry(); askConfirm("إزالة متسابق", `إزالة "${cName(e)}" من المسابقة؟`, () => { c.entries = c.entries.filter(x => x !== e); cq.sid = null; cDone("تمت الإزالة"); }); }
+
+    // تفويض أحداث: المعرّفات تُقرأ من data-* ولا تُنفَّذ ككود
+    const ACTIONS = {
+      noop: () => {},
+      selectStudent: id => selectStudent(id),
+      adjustPoints: (id, n) => adjustPoints(id, Number(n)),
+      toggleAssistant: id => toggleAssistant(id),
+      toggleBadge: id => toggleBadge(id),
+      removeCustomBadge: id => removeCustomBadge(id),
+      openComp: id => cSet({ id, sid: null, juz: 0 }),
+      trackStudent: id => cSet({ tab: "track", sid: id, juz: 0 }),
+      openCompPicker: id => openCompPicker(id)
+    };
+    document.addEventListener("click", e => {
+      const el = e.target.closest("[data-action]");
+      if (el && Object.hasOwn(ACTIONS, el.dataset.action)) ACTIONS[el.dataset.action](el.dataset.id ?? null, el.dataset.arg);
+    });
+    document.addEventListener("change", e => {
+      if (e.target.dataset.action === "compSelect") compToggle("sel", e.target.dataset.id);
+    });
+
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "customBadgeModal", "lbSettingsModal", "backupModal", "supabaseCfgModal", "studentAccountModal"].forEach(closeModal);
+        if (!document.getElementById("confirmDialog").classList.contains("hidden")) closeConfirmDialog(false);
+        ["studentModal", "addJuzModal", "customRowModal", "settingsModal", "customBadgeModal", "lbSettingsModal", "backupModal", "studentAccountModal", "competitionModal"].forEach(closeModal);
         toggleMobileStudentDrawer(false);
       }
     });
@@ -2187,7 +2591,10 @@
           try { sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify(activeAccountCreds)); } catch (e) {}
           await onAuthenticated(r.data);
         }
-      } catch (e) { mode = null; activeAccountCreds = null; applyRoleUI(); }
+      } catch (e) {
+        mode = null; activeAccountCreds = null; applyRoleUI();
+        if (e.code === "suspended") { try { sessionStorage.removeItem(SB_SESSION_KEY); } catch (x) {} showAuthError(SUSPENDED_MSG); }
+      }
     });
   </script>
 </body>
