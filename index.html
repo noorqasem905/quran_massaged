@@ -422,6 +422,8 @@
         </div>
       <div class="status-filter flex gap-1"></div>
       <button onclick="openAddStudentModal()" class="w-full min-h-[42px] bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
+          <div class="teacher-only no-print grid grid-cols-2 gap-2 mt-2"><button data-action="studentsExport" class="teacher-only no-print min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-excel"></i> تصدير الطلاب Excel</button><button data-action="studentsImport" class="teacher-only no-print min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-arrow-up"></i> استيراد الطلاب Excel</button></div>
+          <input type="file" id="studentsFileInput" accept=".xlsx,.xls,.csv" class="hidden">
     </div>
     <div id="mobileDrawerStudentList" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
   </aside>
@@ -443,6 +445,7 @@
         </div>
           <div class="status-filter flex gap-1"></div>
           <button onclick="openAddStudentModal()" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-user-plus"></i><span>إضافة طالب جديد</span></button>
+          <div class="teacher-only no-print grid grid-cols-2 gap-2 mt-2"><button data-action="studentsExport" class="teacher-only no-print min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-excel"></i> تصدير الطلاب Excel</button><button data-action="studentsImport" class="teacher-only no-print min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-arrow-up"></i> استيراد الطلاب Excel</button></div>
         </div>
         <div id="studentListContainer" class="max-h-[calc(100vh-305px)] overflow-y-auto divide-y divide-slate-100"></div>
       </aside>
@@ -781,7 +784,12 @@
       <h3 class="font-bold text-lg text-slate-800">قوالب المقررات</h3>
       <div class="grid grid-cols-3 gap-2"><select id="tplKind" aria-label="النوع" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="std">جدول الطالب</option><option value="comp">جدول المسابقة</option></select><select id="tplJuz" aria-label="الجزء" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"></select><select id="tplSplit" aria-label="نظام التقسيم" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="2">نصفين</option><option value="3">أثلاث</option><option value="1">صفحة كاملة</option></select></div>
       <div id="tplRows" class="space-y-1.5 max-h-[35vh] overflow-y-auto"></div>
-      <button data-action="tplReset" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold">إعادة للافتراضي</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-action="tplReset" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold">إعادة للافتراضي</button>
+        <button data-action="tplExport" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-excel"></i> تحميل Excel</button>
+        <button data-action="tplImport" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold"><i class="fa-solid fa-file-arrow-up"></i> رفع Excel</button>
+        <input type="file" id="tplFileInput" accept=".xlsx,.xls,.csv" class="hidden">
+      </div>
       <select id="tplScope" aria-label="التطبيق عند الحفظ" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><option value="new">حفظ للخطط الجديدة فقط</option><option value="all">تطبيق على جميع المشتركين في هذا الجزء ونفس التقسيم</option><option value="some">تطبيق على طلاب محددين</option></select>
       <div id="tplPick" class="hidden space-y-2"><input type="text" id="tplSearch" placeholder="بحث عن طالب" class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 bg-white text-sm"><button data-action="tplAll" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold">تحديد الكل / إلغاء</button><div id="tplList" class="max-h-36 overflow-y-auto"></div></div>
       <div class="flex justify-end gap-2"><button data-action="tplClose" class="min-h-[40px] px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-bold">إلغاء</button><button data-action="tplSave" class="min-h-[44px] px-5 rounded-xl text-sm font-bold bg-emerald-700 text-white">حفظ</button></div>
@@ -2417,7 +2425,9 @@
       if (!e) { box.innerHTML = `<div class="${cCard} text-center text-slate-400">${isSt() ? "لست مشاركاً في هذه المسابقة" : "أضف متسابقين أولاً"}</div>`; return; }
       const pl = cPlan(); cq.sid = e.studentId; cq.juz = pl ? pl.juz : 0;
       box.innerHTML = `<div class="teacher-only flex flex-wrap gap-2 no-print"><select onchange="cSet({sid:this.value,juz:0})" class="${cInp} flex-1">${cEntries(c).map(x => `<option value="${esc(x.studentId)}" ${x === e ? "selected" : ""}>${esc(cName(x))}</option>`).join("")}</select>
-          <button data-action="openCompPicker" data-id="${esc(e.studentId)}" class="${cBtn(false)}">تعديل أجزاء الطالب</button><button onclick="removeCompEntry()" class="${cBtn(false)} !text-rose-700">إزالة</button></div>
+          <button data-action="openCompPicker" data-id="${esc(e.studentId)}" class="${cBtn(false)}">تعديل أجزاء الطالب</button><button onclick="removeCompEntry()" class="${cBtn(false)} !text-rose-700">إزالة</button>
+           <button data-action="compExport" class="no-print ${cBtn(false)}"><i class="fa-solid fa-file-excel"></i> تحميل جدول المسابقة Excel</button><button data-action="compImport" class="no-print ${cBtn(false)}"><i class="fa-solid fa-file-arrow-up"></i> رفع جدول المسابقة Excel</button>
+           <input type="file" id="compFileInput" accept=".xlsx,.xls,.csv" class="hidden"></div>
         <div class="font-extrabold text-emerald-950">${esc(cName(e))} — ${pl ? SPLIT_LABELS[pl.split] : ""}</div>
         <div id="cStats" class="text-xs font-bold text-slate-600"></div>
         <div class="flex gap-2 overflow-x-auto no-print">${e.plans.map(p => `<button onclick="cSet({juz:${Number(p.juz)}})" class="${cBtn(p === pl)}">جزء ${esc(JUZ[p.juz - 1].name)} (${Number(p.juz)})</button>`).join("")}</div>
@@ -2490,8 +2500,13 @@
 
     function tickComp() {
       const c = comp(), el = $c("cCd"); if (!c || !el) return;
-      const d = new Date(c.endDate + "T23:59:59") - new Date();
-      el.textContent = d > 0 ? `${Math.floor(d / 864e5)} يوم ${Math.floor(d / 36e5) % 24} ساعة ${Math.floor(d / 6e4) % 60} دقيقة ${Math.floor(d / 1e3) % 60} ثانية` : "انتهت مدة المسابقة";
+      const now = new Date();
+      const start = new Date(c.startDate + "T00:00:00");
+      const end = new Date(c.endDate + "T23:59:59");
+      const fmt = d => `${Math.floor(d / 864e5)} يوم ${Math.floor(d / 36e5) % 24} ساعة ${Math.floor(d / 6e4) % 60} دقيقة ${Math.floor(d / 1e3) % 60} ثانية`;
+      if (now < start) el.textContent = "متبقي لبدء المسابقة: " + fmt(start - now);
+      else if (now <= end) el.textContent = "متبقي لانتهاء المسابقة: " + fmt(end - now);
+      else el.textContent = "انتهت مدة المسابقة";
     }
     setInterval(tickComp, 1000);
 
@@ -2570,6 +2585,12 @@
       openCompPicker: id => openCompPicker(id),
       openTemplates: (id, kind) => openTemplates(kind),
       tplReset: () => renderTplRows(true),
+      tplExport: () => exportTplExcel(),
+      studentsExport: () => exportStudentsExcel(),
+      studentsImport: () => { if (canWrite()) { toggleMobileStudentDrawer(false); $c("studentsFileInput").click(); } },
+      compExport: () => exportCompExcel(),
+      compImport: () => { if (canWrite()) $c("compFileInput").click(); },
+      tplImport: () => { if (canWrite()) $c("tplFileInput").click(); },
       tplAll: () => { const b = [...$c("tplList").querySelectorAll("label:not(.hidden) input")], on = !b.every(x => x.checked); b.forEach(x => x.checked = on); },
       tplClose: () => closeModal("planTemplatesModal"),
       tplSave: () => saveTemplate(),
@@ -2632,6 +2653,209 @@
     ["tplKind", "tplJuz", "tplSplit"].forEach(id => document.getElementById(id).addEventListener("change", () => renderTplRows()));
     document.getElementById("tplScope").addEventListener("change", e => document.getElementById("tplPick").classList.toggle("hidden", e.target.value !== "some"));
     document.getElementById("tplSearch").addEventListener("input", e => document.querySelectorAll("#tplList label").forEach(l => l.classList.toggle("hidden", !normalizeArabic(l.textContent).includes(normalizeArabic(e.target.value)))));
+
+    // ---- قوالب المقررات: Excel ----
+    let xlsxPromise = null;
+    function loadXlsxLib() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (!xlsxPromise) xlsxPromise = new Promise((resolve, reject) => {
+        const el = document.createElement("script");
+        const fail = () => { el.remove(); xlsxPromise = null; reject(new Error("xlsx load failed")); };
+        el.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+        el.integrity = "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"; el.crossOrigin = "anonymous";
+        el.onload = () => window.XLSX ? resolve(window.XLSX) : fail();
+        el.onerror = fail;
+        document.head.appendChild(el);
+      });
+      return xlsxPromise;
+    }
+    const XLSX_OFFLINE = "تعذّر تحميل مكتبة Excel — تحقق من اتصال الإنترنت ثم أعد المحاولة";
+    const tplCode = (r, kind) => kind === "std" ? r.part : r.stageKey;
+
+    async function exportSheetXlsx(rowsAoA, sheetName, fileName, colWidths) {
+      let X;
+      try { X = await loadXlsxLib(); } catch (e) { showToast(XLSX_OFFLINE, true); return; }
+      try {
+        const ws = X.utils.aoa_to_sheet(rowsAoA);
+        ws["!views"] = [{ RTL: true }];
+        ws["!cols"] = colWidths.map(wch => ({ wch }));
+        const wb = X.utils.book_new();
+        wb.Workbook = { Views: [{ RTL: true }] };   // هذا ما تعتمده المكتبة لكتابة اتجاه RTL
+        X.utils.book_append_sheet(wb, ws, sheetName);
+        X.writeFile(wb, fileName.replace(/[\\/:*?"<>|]+/g, "-"));
+      } catch (e) { showToast("تعذّر إنشاء ملف Excel", true); }
+    }
+    // يرمي رسالة عربية جاهزة للعرض عند أي خلل
+    async function readSheetXlsx(file) {
+      if (file.size > 2 * 1024 * 1024) throw "الملف أكبر من 2 ميغابايت";
+      let X;
+      try { X = await loadXlsxLib(); } catch (e) { throw XLSX_OFFLINE; }
+      try {
+        const csv = /\.csv$/i.test(file.name);   // CSV يُقرأ كنص UTF-8 حتى لا تتشوه العربية
+        const wb = X.read(csv ? await file.text() : await file.arrayBuffer(), csv ? { type: "string", raw: true } : { type: "array" });
+        return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", blankrows: false });
+      } catch (e) { throw "تعذّرت قراءة الملف — تأكد أنه ملف Excel سليم"; }
+    }
+    async function exportTplExcel() {
+      if (!canWrite()) return;
+      const t = tplSel(), labels = [...$c("tplRows").querySelectorAll("input")].map(x => x.value);
+      const rows = t.base().map((r, i) => [i + 1, r.page, tplCode(r, t.kind), labels[i] ?? r.label]);
+      await exportSheetXlsx([["#", "الصفحة", "الرمز", "المُقرَّر"], ...rows], "المقررات", `template-${t.kind}-juz${t.juz}-split${t.split}.xlsx`,
+        [6, 9, 9, Math.min(100, Math.max(40, ...labels.map(l => l.length + 6)))]);
+    }
+
+    // يطابق صفوف الورقة مع أسطر القالب؛ يرمي رسالة عربية عند أي خلل ولا يعدّل شيئاً
+    function matchTplSheet(table, base, kind) {
+      const filled = table.filter(row => row.some(c => String(c ?? "").trim() !== ""));
+      if (!filled.length) throw "الملف فارغ";
+      const head = filled[0].map(c => String(c ?? "").replace(/[\u064B-\u065F]/g, "").trim());
+      const col = (name, def) => head.includes(name) ? head.indexOf(name) : def;
+      const hasHead = head.includes("المقرر") || head.includes("الصفحة") || !Number(head[1]);
+      const li = col("المقرر", 3), pi = col("الصفحة", 1), ci = col("الرمز", 2);
+      const data = hasHead ? filled.slice(1) : filled;
+      if (data.length !== base.length) throw `عدد الأسطر في الملف (${data.length}) لا يطابق القالب (${base.length}) — تأكد من النوع والجزء والتقسيم`;
+      const keys = new Map(base.map((r, i) => [r.page + "|" + tplCode(r, kind), i]));
+      const out = new Array(base.length), used = new Set();
+      data.forEach((row, n) => {
+        const page = String(row[pi] ?? "").trim(), code = String(row[ci] ?? "").trim();
+        const at = page && code ? keys.get(Number(page) + "|" + code) : n;
+        if (at === undefined) throw `السطر ${n + 1}: الصفحة أو الرمز لا يطابقان هذا القالب`;
+        if (used.has(at)) throw `السطر ${n + 1}: مكرر`;
+        used.add(at);
+        out[at] = String(row[li] ?? "").trim().slice(0, 200);
+      });
+      if (!out.some(Boolean)) throw "عمود المُقرَّر فارغ";
+      return out;
+    }
+
+    async function importTplExcel(file) {
+      if (!canWrite()) return;
+      const input = $c("tplFileInput");
+      try {
+        if (!file) return;
+        const t = tplSel();
+        const table = await readSheetXlsx(file);
+        if ($c("planTemplatesModal").classList.contains("hidden") || tplSel().key !== t.key) return;
+        const labels = matchTplSheet(table, t.base(), t.kind);
+        const fields = $c("tplRows").querySelectorAll("input");
+        let count = 0;
+        labels.forEach((l, i) => { if (l && fields[i]) { fields[i].value = l; count++; } });
+        showToast(`تم استيراد ${count} سطر — راجع المقررات ثم اختر نطاق التطبيق واضغط حفظ`);
+      } catch (e) {
+        showToast(typeof e === "string" ? e : "تعذّرت قراءة الملف — تأكد أنه ملف Excel سليم", true);
+      } finally { input.value = ""; }
+    }
+    document.getElementById("tplFileInput").addEventListener("change", e => importTplExcel(e.target.files[0]));
+
+    // ---- Excel: الطلاب وجدول المسابقة ----
+    const xlPlain = v => String(v ?? "").replace(/[\u064B-\u065F\u0670\uFEFF]/g, "").trim();
+    const xlDigits = v => xlPlain(v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
+    const xlCols = (head, names) => { const h = (head || []).map(xlPlain); return names.map(n => h.indexOf(xlPlain(n))); };
+    const STUDENT_HEAD = ["المعرف (لا تعدّله)", "اسم الطالب", "الحلقة", "الجزء المبدئي", "التقسيم (1/2/3)", "مخفي (نعم/لا)", "موقوف (نعم/لا)"];
+    const yesNo = v => ({ "نعم": true, "لا": false })[xlPlain(v)];
+
+    async function exportStudentsExcel() {
+      if (!canWrite()) return;
+      const rows = appState.students.map(s => { const p = (s.plans || [])[0] || {}; return [s.id, s.name, s.circle || "", p.juz || "", p.split || "", s.hidden ? "نعم" : "لا", s.suspended ? "نعم" : "لا"]; });
+      if (!rows.length) rows.push(["", "اسم الطالب (مثال)", appState.settings.circle, 30, 2, "لا", "لا"]);
+      await exportSheetXlsx([STUDENT_HEAD, ...rows], "الطلاب", "students-list.xlsx", [24, 28, 24, 14, 16, 14, 16]);
+    }
+    async function importStudentsExcel(file) {
+      if (!canWrite()) return;
+      const table = await readSheetXlsx(file), col = xlCols(table[0], STUDENT_HEAD);
+      if (col[1] < 0) throw "لم يُعثر على عمود «اسم الطالب» في الصف الأول";
+      const updates = [], added = [], seen = new Set();
+      table.slice(1).forEach((row, n) => {
+        const cell = i => String(row[col[i]] ?? "").trim();
+        const name = cell(1).slice(0, 100), id = cell(0), circle = cell(2).slice(0, 100), hidden = yesNo(cell(5)), suspended = yesNo(cell(6));
+        if (!name) return;
+        if ((cell(5) && hidden === undefined) || (cell(6) && suspended === undefined)) throw `الصف ${n + 2}: اكتب «نعم» أو «لا» في خانتي مخفي وموقوف`;
+        const s = id && appState.students.find(x => x.id === id);
+        if (s) {
+          if (seen.has(id)) throw `الصف ${n + 2}: المعرف مكرر`;
+          seen.add(id);
+          const next = { name, circle: circle || s.circle || "", hidden: hidden ?? s.hidden === true };
+          const sus = suspended ?? s.suspended === true;
+          if (next.name !== s.name || next.circle !== (s.circle || "") || next.hidden !== (s.hidden === true) || sus !== (s.suspended === true)) updates.push({ id, next, sus });
+        } else {
+          const juz = Number(xlDigits(cell(3))), split = Number(xlDigits(cell(4)));
+          added.push({ name, circle: circle || appState.settings.circle, hidden: hidden === true, suspended: suspended === true,
+            juz: Number.isInteger(juz) && juz >= 1 && juz <= 30 ? juz : 30, split: [1, 2, 3].includes(split) ? split : 2 });
+        }
+      });
+      if (!updates.length && !added.length) return showToast("لا توجد تغييرات في الملف");
+      askConfirm("استيراد الطلاب", `سيتم تحديث ${updates.length} طالب وإضافة ${added.length} طالب جديد. هل تريد المتابعة؟`, async () => {
+        if (!canWrite()) return;
+        const toggles = [];
+        updates.forEach(u => { const s = appState.students.find(x => x.id === u.id); if (!s) return; Object.assign(s, u.next); if (u.sus !== (s.suspended === true)) toggles.push(u); });
+        added.forEach(a => appState.students.push({ id: uid(), name: a.name, circle: a.circle, startDate: todayStr(), points: 0, pointsLog: [], streak: 0, badges: [], customBadges: [], assistantDate: "", suspended: a.suspended, hidden: a.hidden, plans: [buildPlan(a.juz, a.split, todayStr())] }));
+        if (!getStudent()) { ui.activeStudentId = firstStudentId(); ui.activePlanIndex = 0; }
+        saveState(); renderAll();
+        for (const u of toggles) await setStudentSuspended(u.id, u.sus);   // يطبَّق الإيقاف على حساب الدخول أيضاً
+        showToast(`تم تحديث ${updates.length} وإضافة ${added.length}`);
+      });
+    }
+
+    const COMP_HEAD = ["المعرف (لا تعدّله)", "الصفحة", "المرحلة", "المُقرَّر", "التاريخ (YYYY-MM-DD)", "التقييم", "أخطاء الحفظ", "أخطاء التجويد", "الملاحظات", "المُسمِّع"];
+    const COMP_KEYS = ["label", "date", "grade", "memErr", "tajErr", "note", "teacher"];
+    async function exportCompExcel() {
+      if (!canWrite()) return;
+      const e = cEntry(), pl = cPlan(); if (!e || !pl) return;
+      const rows = pl.rows.map(r => [r.id, r.page, r.stage, ...COMP_KEYS.map(k => r[k] ?? "")]);
+      await exportSheetXlsx([COMP_HEAD, ...rows], "المسابقة", `comp-${cName(e)}-juz${pl.juz}.xlsx`, [22, 9, 22, 55, 18, 12, 12, 14, 30, 18]);
+    }
+    function xlDate(v) {
+      const t = xlDigits(v);
+      if (!t) return "";
+      if (/^\d{5}(\.\d+)?$/.test(t)) return new Date((Math.floor(Number(t)) - 25569) * 864e5).toISOString().slice(0, 10);   // تاريخ Excel الرقمي
+      const d = new Date(t + "T00:00:00Z");
+      return /^\d{4}-\d{2}-\d{2}$/.test(t) && !isNaN(d) && d.toISOString().slice(0, 10) === t ? t : null;
+    }
+    async function importCompExcel(file) {
+      if (!canWrite()) return;
+      const e = cEntry(), pl = cPlan(); if (!e || !pl) return;
+      const table = await readSheetXlsx(file), col = xlCols(table[0], COMP_HEAD);
+      const byStage = col[1] >= 0 && col[2] >= 0;
+      if (col[0] < 0 && !byStage) throw "أعمدة المعرف أو (الصفحة والمرحلة) غير موجودة";
+      const changes = [], seen = new Set(); let matched = 0, byId = 0, ids = 0;
+      table.slice(1).forEach((row, n) => {
+        const bad = msg => { throw `الصف ${n + 2}: ${msg}`; };
+        const id = String(row[col[0]] ?? "").trim(); if (id) ids++;
+        let r = id && pl.rows.find(x => x.id === id);
+        if (r) byId++;
+        else if (byStage) r = pl.rows.find(x => String(x.page) === xlDigits(row[col[1]]) && xlPlain(x.stage) === xlPlain(row[col[2]]));
+        if (!r) return;
+        if (seen.has(r.id)) bad("سطر مكرر");
+        seen.add(r.id); matched++;
+        const next = {};
+        COMP_KEYS.forEach((k, i) => {
+          if (col[i + 3] < 0) return;   // عمود محذوف: لا نغيّر حقله
+          const raw = row[col[i + 3]], text = String(raw ?? "").trim();
+          if (k === "label") { if (!text) bad("المقرر فارغ"); next[k] = text.slice(0, 200); }
+          else if (k === "date") { next[k] = xlDate(raw); if (next[k] === null) bad("التاريخ يجب أن يكون YYYY-MM-DD"); }
+          else if (k === "grade") { next[k] = text ? GRADES.find(g => xlPlain(g) === xlPlain(text)) : ""; if (next[k] === undefined) bad("تقييم غير معروف"); }
+          else if (k === "memErr" || k === "tajErr") { next[k] = Number(xlDigits(text) || 0); if (!Number.isInteger(next[k]) || next[k] < 0) bad("الأخطاء أعداد صحيحة من 0"); }
+          else next[k] = text.slice(0, 200);
+        });
+        if ((next.grade ?? r.grade) && !(next.date ?? r.date)) next.date = todayStr();
+        if (Object.keys(next).some(k => String(next[k]) !== String(r[k] ?? ""))) changes.push({ r, next });
+      });
+      if (!matched) throw "لا توجد أسطر مطابقة لهذا الجزء";
+      if (!changes.length) return showToast("لا توجد تغييرات في الملف");
+      const warn = ids && !byId ? "تنبيه: معرّفات الملف لا تخص هذا المتسابق أو هذا الجزء. " : "";
+      askConfirm("استيراد جدول المسابقة", `${warn}تطابق ${matched} سطر، وسيتغيّر ${changes.length} في جدول ${cName(e)} (جزء ${pl.juz}). هل تريد المتابعة؟`, () => {
+        if (!canWrite()) return;
+        changes.forEach(({ r, next }) => { Object.assign(r, next); syncCompRowToStudentPlan(e, pl, r); });
+        saveState(); syncAutoBadges(); renderAll(); renderCompetitions(); showToast(`تم تحديث ${changes.length} سطر`);
+      });
+    }
+    document.addEventListener("change", async ev => {
+      const input = ev.target, run = { studentsFileInput: importStudentsExcel, compFileInput: importCompExcel }[input.id];
+      if (!run || !input.files[0]) return;
+      try { await run(input.files[0]); }
+      catch (e) { showToast(typeof e === "string" ? e : "تعذّر استيراد الملف", true); }
+      finally { input.value = ""; }
+    });
 
     // ---- مزامنة المسابقة مع جدول الطالب ----
     function syncCompRowToStudentPlan(entry, compPlan, compRow) {
