@@ -350,8 +350,11 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
           <div class="relative">
-            <input type="password" id="loginPasswordInput" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full min-h-[46px] border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-base focus:outline-none focus:border-emerald-600">
-            <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="password" id="loginPasswordInput" required dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full min-h-[46px] border border-slate-300 rounded-xl pl-10 pr-11 py-2.5 text-base focus:outline-none focus:border-emerald-600">
+            <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <button type="button" id="toggleLoginPassBtn" onclick="toggleLoginPassword()" aria-label="إظهار أو إخفاء كلمة المرور" title="إظهار / إخفاء كلمة المرور" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-emerald-700 flex items-center justify-center">
+              <i class="fa-solid fa-eye"></i>
+            </button>
           </div>
         </div>
         <div id="authErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
@@ -1086,6 +1089,14 @@
       throw apiError("تعذر الاتصال بالخادم", 0);
     }
 
+    function toggleLoginPassword() {
+      const inp = document.getElementById("loginPasswordInput");
+      const icon = document.querySelector("#toggleLoginPassBtn i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+    }
+
     async function handleLogin(ev) {
       ev.preventDefault();
       const errBox = document.getElementById("authErrorBox");
@@ -1140,7 +1151,10 @@
       ui.activeStudentId = null; ui.view = "students";
       resetSearchAndFilter();
       applyRoleUI();
-      document.getElementById("loginPasswordInput").value = "";
+      const pInp = document.getElementById("loginPasswordInput");
+      pInp.value = ""; pInp.type = "password";
+      const pIcon = document.querySelector("#toggleLoginPassBtn i");
+      if (pIcon) pIcon.className = "fa-solid fa-eye";
       document.getElementById("authGateScreen").classList.remove("hidden");
       showToast("تم تسجيل الخروج");
     }
