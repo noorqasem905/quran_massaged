@@ -1521,8 +1521,7 @@
     const SUSPENDED_BADGE = `<span class="teacher-only inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 border border-slate-200 text-[10px] font-extrabold whitespace-nowrap">موقوف</span>`;
     const HIDDEN_BADGE = `<span class="teacher-only inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 text-violet-500 border border-violet-200 text-[10px] font-extrabold whitespace-nowrap"><i class="fa-solid fa-eye-slash"></i> مخفي</span>`;
     const activeWarnings = s => (Array.isArray(s.warnings) ? s.warnings : []).filter(w => w.active);
-    const warnBadge = s => activeWarnings(s).length ? `<span class="teacher-only inline-flex px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap">⚠️ ${activeWarnings(s).length}</span>` : "";
-    const statusBadges = s => (s.suspended ? SUSPENDED_BADGE : "") + (s.hidden ? HIDDEN_BADGE : "") + warnBadge(s);
+    const statusBadges = s => (s.suspended ? SUSPENDED_BADGE : "") + (s.hidden ? HIDDEN_BADGE : "");
 
     function syncStudentSearch(v) {
       ui.search = v || "";
@@ -1922,7 +1921,7 @@
     }
     function renderWarningsPanel(s) {
       const list = s.warnings || [], n = activeWarnings(s).length;
-      document.getElementById("warningsCard").classList.toggle("hidden", !canWrite() && !list.length);
+      document.getElementById("warningsCard").classList.toggle("hidden", !canWrite());   // بطاقة الإدارة للمعلم فقط؛ الطالب يرى الشارة في لوحة التميز
       const count = document.getElementById("warningsCount");
       count.textContent = `النشطة: ${n}`;
       count.className = `px-2 py-0.5 rounded-full text-[11px] font-extrabold ${n ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-500"}`;
@@ -2164,7 +2163,8 @@
         normStudent(s);
         const rows = []; let total = 0;
         s.plans.forEach(p => p.rows.forEach(r => { total++; if (r.grade) rows.push({ d: r.date || "", g: r.grade, m: Number(r.memErr) || 0, t: Number(r.tajErr) || 0, k: r.type || "", sp: Number(p.split) || 1, c: r.custom === true }); }));
-        return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, autoBadges: s.autoBadges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total };
+        return { id: s.id, name: s.name, points: s.points, assistantDate: s.assistantDate || "", streak: s.streak, badges: s.badges, autoBadges: s.autoBadges, customBadges: s.customBadges, pointsLog: s.pointsLog.map(l => ({ d: l.d, v: l.v })), rows, total,
+          warnings: activeWarnings(s).map(w => ({ id: w.id, level: w.level, date: w.date, active: true })) };
       });
     }
     function scoreEntry(x, lb, start, period) {
@@ -2209,7 +2209,9 @@
         return;
       }
       const icons = x => { const defs = BADGES.concat(x.customBadges || []); return (Array.isArray(x.badges) ? x.badges : []).map(id => (defs.find(b => b.id === id) || {}).icon || "").join(""); };
-      const sub = x => `إنجاز ${x.pct}% • امتياز ${fmt2(x.excellent)} • أخطاء ${x.errors} • نقاط ${fmt2(x.pts)}${x.streak ? " • 🔥" + x.streak : ""} ${esc(icons(x))}`;
+      const warnCount = x => (Array.isArray(x.warnings) ? x.warnings : []).filter(w => w && w.active !== false).length;
+      const warnSummary = x => { const n = warnCount(x); return n > 0 ? ` • ⚠️ ${n}` : ""; };
+      const sub = x => `إنجاز ${x.pct}% • امتياز ${fmt2(x.excellent)} • أخطاء ${x.errors} • نقاط ${fmt2(x.pts)}${x.streak ? " • 🔥" + x.streak : ""} ${esc(icons(x))}${warnSummary(x)}`;
       const medals = ["🥇", "🥈", "🥉"];
       const bg = ["bg-gradient-to-b from-amber-200 to-amber-400 border-amber-500", "bg-gradient-to-b from-slate-200 to-slate-300 border-slate-400", "bg-gradient-to-b from-orange-200 to-orange-300 border-orange-400"];
       const pad = ["py-6 sm:py-8", "py-4 sm:py-5", "py-3 sm:py-4"];

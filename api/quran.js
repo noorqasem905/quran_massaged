@@ -36,6 +36,21 @@ async function dataVersion(sb) {
   return data ? data.version : null;
 }
 
+// يضيف الإنذارات النشطة (دون السبب أو اسم المعلم) إلى لوحة التميز الخاصة بالطالب.
+// أي فشل هنا لا يمنع الدخول: تبقى البيانات كما أعادتها قاعدة البيانات.
+async function withWarnings(sb, out) {
+  const d = out.data || {};
+  if (out.role !== "student" || !Array.isArray(d.leaderboard)) return d;
+  try {
+    const { data: row } = await sb.from("quran_app_data").select("*").eq("id", "default_circle").maybeSingle();
+    const students = row && row.data && row.data.students;
+    if (!Array.isArray(students)) return d;
+    const byId = new Map(students.filter(s => s && Array.isArray(s.warnings)).map(s => [s.id,
+      s.warnings.filter(w => w && w.active !== false).map(w => ({ id: w.id, level: w.level, date: w.date, active: true }))]));
+    return { ...d, leaderboard: d.leaderboard.map(x => ({ ...x, warnings: byId.get(x.id) || [] })) };
+  } catch (e) { return d; }
+}
+
 function setCors(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -106,7 +121,7 @@ module.exports = async function handler(req, res) {
         fails.set(ip, recent(ip).concat(Date.now()));
         return res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
       }
-      return res.status(200).json({ version, token: out.token, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
+      return res.status(200).json({ version, token: out.token, role: out.role || "teacher", student_id: out.student_id || null, data: await withWarnings(sb, out) });
     }
 
     if (!tokenOk) return res.status(401).json({ error: "جلسة غير صالحة" });
@@ -117,7 +132,7 @@ module.exports = async function handler(req, res) {
       if (error) return dbErr();
       if (!out) return res.status(401).json({ error: "انتهت الجلسة" });
       if (out.suspended) return res.status(403).json(SUSPENDED_BODY);
-      return res.status(200).json({ version, role: out.role || "teacher", student_id: out.student_id || null, data: out.data || {} });
+      return res.status(200).json({ version, role: out.role || "teacher", student_id: out.student_id || null, data: await withWarnings(sb, out) });
     }
 
     if (action === "save") {
