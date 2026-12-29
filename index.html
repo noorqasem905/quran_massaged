@@ -258,7 +258,7 @@
     body { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
     main { padding-top: 1rem; padding-inline: .8rem; }
     header > div:first-child { padding-top: .65rem !important; padding-bottom: .65rem !important; }
-    header h1 { font-size: 1rem !important; line-height: 1.55 !important; }
+    header h1 { font-size: 1.05rem !important; line-height: 1.45 !important; }
     #mobileStudentChips { scrollbar-width: none; }
     #mobileStudentChips::-webkit-scrollbar { display: none; }
     #studentWorkspace > div:first-child, #viewQuickLog > div:first-child,
@@ -374,32 +374,41 @@
 
   <!-- Header -->
   <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30 no-print">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button onclick="toggleMobileStudentDrawer(true)" class="teacher-only lg:hidden w-11 h-11 shrink-0 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/50 flex items-center justify-center text-white active:scale-95 transition" title="قائمة طلاب الحلقة"><i class="fa-solid fa-users text-lg"></i></button>
+    <!-- الصف العلوي: العنوان + أدوات سريعة -->
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <button onclick="toggleMobileStudentDrawer(true)" class="teacher-only lg:hidden w-9 h-9 shrink-0 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600/50 flex items-center justify-center text-white active:scale-95 transition" title="قائمة طلاب الحلقة"><i class="fa-solid fa-users text-base"></i></button>
         <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl bg-emerald-700/80 border border-emerald-500/40 items-center justify-center text-amber-300 shadow-inner"><i class="fa-solid fa-book-quran text-xl"></i></div>
-        <div class="min-w-0">
-          <h1 class="quran-title text-lg sm:text-2xl font-bold tracking-wide text-white leading-tight truncate">سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ القُرْآنِ الكَرِيم</h1>
-          <p class="text-[11px] sm:text-xs text-emerald-200 flex items-center gap-1.5 truncate">
+        <div class="min-w-0 flex-1 text-center sm:text-right">
+          <h1 class="quran-title text-base sm:text-xl lg:text-2xl font-bold tracking-wide text-white leading-snug break-words sm:truncate">سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ القُرْآنِ الكَرِيم</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-200 flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-1.5 truncate">
             <span class="truncate">الحلقة: <strong id="headerCircleName" class="text-amber-200">حلقة أهل القرآن</strong></span><span>•</span>
             <span class="truncate">المُسمّع: <strong id="headerTeacherName" class="text-amber-200">أ. محمد</strong></span>
-            <button onclick="openSettingsModal()" class="teacher-only text-emerald-300 hover:text-white underline mr-1 text-[11px] shrink-0 py-1">(تعديل)</button>
+            <button onclick="openSettingsModal()" class="teacher-only text-emerald-300 hover:text-white underline mr-1 text-[11px] shrink-0">(تعديل)</button>
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="syncBadge" onclick="retrySync()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة الحفظ"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
-        <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span id="lblViewStudents">جداول الطلاب</span></button>
-        <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
-        <button id="btnViewLeaderboard" onclick="switchMainView('leaderboard')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-trophy"></i><span>لوحة التميز</span></button>
-        <button id="btnViewBadges" onclick="switchMainView('badges')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-award"></i><span>الشارات والأوسمة</span></button>
-        <button id="btnViewCompetitions" onclick="switchMainView('competitions')" class="hidden md:flex px-3.5 py-2 rounded-lg text-sm font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-medal"></i><span>المسابقات</span></button>
-        <button onclick="refreshStudentData()" class="student-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition items-center justify-center gap-1.5 active:scale-95" title="تحديث البيانات"><i class="fa-solid fa-rotate"></i><span class="hidden sm:inline">تحديث</span></button>
-        <button onclick="window.print()" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span class="hidden sm:inline">طباعة</span></button>
-        <button onclick="openBackupModal()" class="teacher-only w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="hidden xl:inline">نسخ احتياطي</span></button>
-        <button onclick="handleLogout()" id="btnLogout" class="w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl sm:rounded-lg text-sm font-semibold bg-rose-700 hover:bg-rose-600 text-white transition flex items-center justify-center gap-1.5 active:scale-95" title="خروج"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden xl:inline">خروج</span></button>
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+        <button id="syncBadge" onclick="retrySync()" class="flex items-center gap-1.5 px-2.5 h-9 sm:h-auto sm:py-1.5 rounded-xl sm:rounded-lg text-[11px] font-bold bg-emerald-800 text-emerald-100" title="حالة الحفظ"><i class="fa-solid fa-circle-check"></i><span id="syncBadgeText">—</span></button>
+        <button onclick="refreshPageData()" class="h-9 px-2.5 sm:h-auto sm:px-3 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="تحديث الصفحة"><i class="fa-solid fa-rotate"></i><span>تحديث</span></button>
+        <button onclick="window.print()" class="h-9 px-2.5 sm:h-auto sm:px-3 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 transition flex items-center justify-center gap-1.5 shadow-sm active:scale-95" title="طباعة"><i class="fa-solid fa-print"></i><span>طباعة</span></button>
+        <button onclick="openBackupModal()" class="teacher-only h-9 px-2.5 sm:h-auto sm:px-3 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-emerald-100 transition flex items-center justify-center gap-1.5 active:scale-95" title="النسخ الاحتياطي"><i class="fa-solid fa-database"></i><span class="sm:hidden xl:inline">نسخ احتياطي</span></button>
+        <button onclick="handleLogout()" id="btnLogout" class="h-9 px-2.5 sm:h-auto sm:px-3 sm:py-1.5 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-rose-700 hover:bg-rose-600 text-white transition flex items-center justify-center gap-1.5 active:scale-95" title="خروج"><i class="fa-solid fa-right-from-bracket"></i><span class="sm:hidden xl:inline">خروج</span></button>
       </div>
     </div>
+
+    <!-- شريط التبويبات للكمبيوتر فقط -->
+    <div class="hidden md:block border-t border-emerald-800/70 bg-emerald-950/30">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-8 py-1.5 flex items-center gap-2">
+        <button id="btnViewStudents" onclick="switchMainView('students')" class="hidden md:flex px-3.5 py-1.5 rounded-lg text-xs font-bold transition items-center gap-2 bg-white text-emerald-900 shadow-sm"><i class="fa-solid fa-users"></i><span id="lblViewStudents">جداول الطلاب</span></button>
+        <button id="btnViewQuickLog" onclick="switchMainView('quickLog')" class="hidden md:flex px-3.5 py-1.5 rounded-lg text-xs font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-clipboard-check"></i><span>السجل السريع اليومي</span></button>
+        <button id="btnViewLeaderboard" onclick="switchMainView('leaderboard')" class="hidden md:flex px-3.5 py-1.5 rounded-lg text-xs font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-trophy"></i><span>لوحة التميز</span></button>
+        <button id="btnViewBadges" onclick="switchMainView('badges')" class="hidden md:flex px-3.5 py-1.5 rounded-lg text-xs font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-award"></i><span>الشارات والأوسمة</span></button>
+        <button id="btnViewCompetitions" onclick="switchMainView('competitions')" class="hidden md:flex px-3.5 py-1.5 rounded-lg text-xs font-bold transition items-center gap-2 bg-emerald-800 text-emerald-100 hover:bg-emerald-700"><i class="fa-solid fa-medal"></i><span>المسابقات</span></button>
+      </div>
+    </div>
+
+    <!-- شريط البحث السريع للطلاب على الهاتف -->
     <div class="teacher-only lg:hidden flex items-center gap-2 px-3 pb-2.5 pt-1.5 border-t border-emerald-800/70">
       <div class="relative no-print w-32 sm:w-48 shrink-0">
           <input type="text" id="chipsSearchInput" oninput="syncStudentSearch(this.value)" placeholder="بحث..." autocomplete="off" class="w-full h-9 bg-white text-slate-800 border border-slate-200 rounded-lg pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
@@ -1041,7 +1050,7 @@
       };
       const m = map[state] || map.local;
       i.className = m[0]; t.textContent = m[1];
-      b.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold " + m[2];
+      b.className = "flex items-center gap-1.5 px-2.5 h-9 sm:h-auto sm:py-1.5 rounded-xl sm:rounded-lg text-[11px] font-bold " + m[2];
     }
 
     const SUSPENDED_MSG = "تم إيقاف هذا الحساب من قبل المعلم";
@@ -1191,6 +1200,29 @@
       appState = { settings: d.settings || appState.settings, students: Array.isArray(d.students) ? d.students : [], competitions: d.competitions || [] };
       serverLeaderboard = Array.isArray(d.leaderboard) ? d.leaderboard : [];
     }
+    async function refreshPageData() {
+      if (isStudentSession()) {
+        await refreshStudentData();
+        return;
+      }
+      if (mode === "cloud" && activeAccountCreds) {
+        try {
+          const r = await callQuranApi({ action: "resume", username: activeAccountCreds.username, token: activeAccountCreds.token });
+          if (r && r.data) {
+            appState = { settings: r.data.settings || appState.settings, students: Array.isArray(r.data.students) ? r.data.students : [], competitions: r.data.competitions || [] };
+            persistLocal();
+            renderAll();
+            showToast("تم تحديث البيانات");
+            return;
+          }
+        } catch (e) {
+          if (e.code === "suspended") { endSuspendedSession(); return; }
+          if (e.status === 401) { handleLogout(true); showToast("انتهت الجلسة، سجّل الدخول من جديد", true); return; }
+        }
+      }
+      window.location.reload();
+    }
+
     async function refreshStudentData() {
       if (!isStudentSession()) return;
       try {
