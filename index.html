@@ -597,6 +597,7 @@
           </div>
 
           <div id="mobilePlanCardsContainer" class="md:hidden mobile-cards-view space-y-3"></div>
+          <div id="planLoadMoreBox" class="text-center no-print"></div>
 
           <div class="hidden print-only text-xs text-slate-600 pt-3 border-t border-slate-300 justify-between">
             <span>سِجِلُّ مُتَابَعَةِ حِفْظِ وَتَسْمِيعِ القُرْآنِ الكَرِيم — حلقات تحفيظ القرآن الكريم</span>
@@ -615,7 +616,7 @@
             <p class="text-xs sm:text-sm text-slate-600 mt-1">الحلقة: <strong id="quickCircleName" class="text-emerald-900">—</strong> • المُسمِّع: <strong id="quickTeacherName" class="text-emerald-900">—</strong></p>
           </div>
           <div class="flex items-center gap-2 no-print">
-            <input type="date" id="quickLogDateFilter" onchange="renderQuickLog()" class="min-h-[40px] border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white font-semibold">
+            <input type="date" id="quickLogDateFilter" onchange="ui.quickLogLimit = PAGE_STEP; renderQuickLog()" class="min-h-[40px] border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white font-semibold">
             <button onclick="setQuickLogToday()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold hover:bg-emerald-200">اليوم</button>
             <button onclick="clearQuickLogDateFilter()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">الكل</button>
           </div>
@@ -625,8 +626,12 @@
           <input type="text" id="quickStudentSearch" oninput="onQuickSearch(this.value)" placeholder="ابحث ثم اختر..." autocomplete="off" class="w-full min-h-[40px] bg-white border border-slate-300 rounded-xl pr-8 pl-8 text-sm focus:outline-none focus:border-emerald-600">
           <i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3 top-0 bottom-0 my-auto h-3 text-xs pointer-events-none"></i>
           <button type="button" onclick="clearSearch('quickStudentSearch')" title="مسح البحث" aria-label="مسح البحث" class="q-clear hidden absolute left-1 top-0 bottom-0 my-auto w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 text-sm font-bold">✕</button>
-        </div><select id="quickAddStudent" onchange="populateQuickStudentRows()" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"></select></div>
-          <div class="lg:col-span-3"><label class="block text-[11px] font-bold text-slate-600 mb-1">المقطع المتبقي</label><select id="quickAddRow" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white"></select></div>
+        </div><select id="quickAddStudent" onchange="populateQuickStudentPlans()" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"></select></div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">الجزء ثم السورة / المقطع المتبقي</label>
+            <select id="quickAddJuz" onchange="onQuickJuzChange()" class="w-full min-h-[40px] mb-1.5 border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"></select>
+            <select id="quickAddRow" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white"></select>
+          </div>
           <div class="lg:col-span-1"><label class="block text-[11px] font-bold text-slate-600 mb-1">النوع</label><select id="quickAddType" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2 text-sm bg-white"><option value="حفظ">حفظ</option><option value="مراجعة">مراجعة</option></select></div>
           <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">التقييم</label><select id="quickAddGrade" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2.5 text-sm bg-white font-bold"><option value="ممتاز">ممتاز</option><option value="جيد جداً">جيد جداً</option><option value="جيد">جيد</option><option value="إعادة">إعادة</option></select></div>
           <div class="lg:col-span-1"><label class="block text-[11px] font-bold text-rose-600 mb-1">حفظ</label><input type="number" id="quickAddMemErr" min="0" value="0" class="w-full min-h-[42px] border border-slate-300 rounded-xl px-2 text-sm text-center font-bold"></div>
@@ -662,6 +667,7 @@
         </div>
       </div>
       <div id="mobileQuickLogCards" class="md:hidden mobile-cards-view space-y-2.5"></div>
+      <div id="quickLogLoadMoreBox" class="text-center no-print"></div>
     </div>
 
 
@@ -1040,13 +1046,14 @@
     const STORAGE_PREFIX = "quranTrackerState_v1";
     const IDB_NAME = "QuranTrackerDB";
     const IDB_STORE = "appStore";
+    const PAGE_STEP = 20;
 
     let mode = null;                 // "cloud" | null (تسجيل الدخول فقط)
     let activeAccountCreds = null;   // {username,token} in cloud mode
     let cloudSyncTimer = null;
     let syncSeq = 0;
     let appState = { settings: { circle: "حلقة أهل القرآن", teacher: "أ. محمد" }, students: [], competitions: [] };
-    let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", status: "active", quickSearch: "", badgesSearch: "", lbSearch: "", view: "students", editingStudentId: null };
+    let ui = { activeStudentId: null, activePlanIndex: 0, filter: "all", search: "", status: "active", quickSearch: "", badgesSearch: "", lbSearch: "", view: "students", editingStudentId: null, planLimit: PAGE_STEP, quickLogLimit: PAGE_STEP };
     let storageHealthy = false;
     let serverLeaderboard = [];      // ملخص الصدارة القادم من السيرفر لحساب الطالب
 
@@ -1566,6 +1573,7 @@
     }
     function selectStudent(id) {
       ui.activeStudentId = id; ui.activePlanIndex = 0; ui.filter = "all";
+      ui.planLimit = PAGE_STEP;
       toggleMobileStudentDrawer(false);
       switchMainView("students");
       renderAll();
@@ -1616,7 +1624,7 @@
         const split = parseInt(document.getElementById("inputInitialSplit").value, 10);
         const s = { id: uid(), name, circle, startDate: todayStr(), points: 0, pointsLog: [], streak: 0, badges: [], customBadges: [], assistantDate: "", suspended: false, hidden: document.getElementById("inputStudentHidden").checked, plans: [buildPlan(juz, split, todayStr())] };
         appState.students.push(s);
-        ui.activeStudentId = s.id; ui.activePlanIndex = 0;
+        ui.activeStudentId = s.id; ui.activePlanIndex = 0; ui.planLimit = PAGE_STEP;
         showToast("تمت إضافة الطالب وتوليد الجدول");
       }
       saveState(); closeModal("studentModal"); renderAll();
@@ -1645,7 +1653,7 @@
         appState.students = appState.students.filter(x => x.id !== s.id);
         comps().forEach(c => { c.entries = (c.entries || []).filter(x => x.studentId !== s.id); });
         ui.activeStudentId = firstStudentId();
-        ui.activePlanIndex = 0;
+        ui.activePlanIndex = 0; ui.planLimit = PAGE_STEP;
         saveState(); renderAll(); showToast("تم حذف الطالب");
       });
     }
@@ -1680,15 +1688,15 @@
       const date = document.getElementById("inputNewJuzStartDate").value || todayStr();
       const existing = s.plans.findIndex(p => p.juz === juz);
       if (existing >= 0) {
-        closeModal("addJuzModal"); ui.activePlanIndex = existing; renderAll();
+        closeModal("addJuzModal"); ui.activePlanIndex = existing; ui.planLimit = PAGE_STEP; renderAll();
         showToast("هذا الجزء موجود مسبقاً في خطة الطالب", true); return;
       }
       s.plans.push(buildPlan(juz, split, date));
-      ui.activePlanIndex = s.plans.length - 1; ui.filter = "all";
+      ui.activePlanIndex = s.plans.length - 1; ui.filter = "all"; ui.planLimit = PAGE_STEP;
       saveState(); closeModal("addJuzModal"); switchMainView("students"); renderAll();
       showToast(`تم توليد جدول الجزء ${juz}`);
     }
-    function selectPlan(i) { ui.activePlanIndex = i; ui.filter = "all"; renderWorkspace(); }
+    function selectPlan(i) { ui.activePlanIndex = i; ui.filter = "all"; ui.planLimit = PAGE_STEP; renderWorkspace(); }
     function deleteCurrentPlan() {
       const s = getStudent(), p = getPlan(); if (!s || !p) return;
       askConfirm("حذف جدول الجزء", `سيتم حذف جدول الجزء ${p.juz} وكل تسميعاته. هل أنت متأكد؟`, () => {
@@ -1735,7 +1743,7 @@
       updateRowField(i, field, (Number(p.rows[i][field]) || 0) + delta, true);
     }
     function setRowToday(i) { updateRowField(i, "date", todayStr(), true); }
-    function setRowFilter(f) { ui.filter = f; renderWorkspace(); }
+    function setRowFilter(f) { ui.filter = f; ui.planLimit = PAGE_STEP; renderWorkspace(); }
 
     // =========================================================================
     // 9. WORKSPACE RENDERING
@@ -1752,7 +1760,11 @@
     function renderWorkspace() {
       const s = getStudent();
       const empty = document.getElementById("emptyStudentState"), ws = document.getElementById("studentWorkspace");
-      if (!s) { empty.classList.remove("hidden"); ws.classList.add("hidden"); renderStudentLists(); return; }
+      if (!s) {
+        empty.classList.remove("hidden"); ws.classList.add("hidden");
+        document.getElementById("planLoadMoreBox").innerHTML = "";
+        renderStudentLists(); return;
+      }
       empty.classList.add("hidden"); ws.classList.remove("hidden");
       if (ui.activePlanIndex >= s.plans.length) ui.activePlanIndex = 0;
       const p = s.plans[ui.activePlanIndex];
@@ -1779,20 +1791,32 @@
       document.getElementById("filterCompleted").className = ui.filter === "completed" ? act : inact;
 
       const tbody = document.getElementById("planTableBody"), cards = document.getElementById("mobilePlanCardsContainer");
+      const moreBox = document.getElementById("planLoadMoreBox");
       if (!p) {
         tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا يوجد جدول. اضغط "إضافة جزء وتقسيمه تلقائياً".</td></tr>`;
         cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">لا يوجد جدول. أضف جزءاً للبدء.</div>`;
+        moreBox.innerHTML = "";
         renderStats(); return;
       }
       const visible = p.rows.map((r, i) => ({ r, i })).filter(({ r }) => ui.filter === "all" || (ui.filter === "pending" ? !r.grade : !!r.grade));
       if (!visible.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد مقاطع في هذا العرض</td></tr>`;
         cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">لا توجد مقاطع في هذا العرض</div>`;
+        moreBox.innerHTML = "";
       } else {
-        tbody.innerHTML = visible.map(({ r, i }, k) => rowDesktop(r, i, k + 1)).join("");
-        cards.innerHTML = visible.map(({ r, i }, k) => rowMobile(r, i, k + 1)).join("");
+        const shown = visible.slice(0, ui.planLimit);
+        tbody.innerHTML = shown.map(({ r, i }, k) => rowDesktop(r, i, k + 1)).join("");
+        cards.innerHTML = shown.map(({ r, i }, k) => rowMobile(r, i, k + 1)).join("");
+        const left = visible.length - shown.length;
+        moreBox.innerHTML = left > 0
+          ? `<button onclick="loadMorePlanRows()" class="mt-2 min-h-[42px] px-5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold shadow-sm">تحميل المزيد (متبقي ${left})</button>`
+          : "";
       }
       renderStats(); applyReadOnlyLock();
+    }
+    function loadMorePlanRows() {
+      ui.planLimit += PAGE_STEP;
+      renderWorkspace();
     }
     function rowDesktop(r, i, n) {
       const inp = "w-full bg-transparent border border-slate-200/70 hover:border-slate-300 focus:border-emerald-600 focus:bg-white rounded-lg px-2 py-1.5 text-sm transition";
@@ -2097,6 +2121,7 @@
     function badgesMatches() { return activeStudents().filter(s => matchesName(s.name, ui.badgesSearch)); }
     function pickBadgesStudent(id) {
       ui.activeStudentId = id; ui.activePlanIndex = 0; ui.filter = "all";
+      ui.planLimit = PAGE_STEP;
       renderWorkspace();   // حتى لا يبقى جدول الطالب السابق معروضاً خلف هذه الصفحة
       renderBadges();
     }
@@ -2311,8 +2336,11 @@
     // =========================================================================
     // 10. QUICK DAILY LOG
     // =========================================================================
-    function setQuickLogToday() { document.getElementById("quickLogDateFilter").value = todayStr(); renderQuickLog(); }
-    function clearQuickLogDateFilter() { document.getElementById("quickLogDateFilter").value = ""; renderQuickLog(); }
+    // كاش مؤقت في الذاكرة فقط (يُمسح تلقائياً عند عمل Refresh)
+    const quickCache = {};
+
+    function setQuickLogToday() { document.getElementById("quickLogDateFilter").value = todayStr(); ui.quickLogLimit = PAGE_STEP; renderQuickLog(); }
+    function clearQuickLogDateFilter() { document.getElementById("quickLogDateFilter").value = ""; ui.quickLogLimit = PAGE_STEP; renderQuickLog(); }
     // لا نستخدم getStudent("") هنا لأنها ترجع الطالب النشط
     function quickStudent() {
       const id = document.getElementById("quickAddStudent").value;
@@ -2325,19 +2353,62 @@
       sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
         || `<option value="">لا توجد نتائج</option>`;
       if (list.some(s => s.id === cur)) sel.value = cur;
-      populateQuickStudentRows();
+      populateQuickStudentPlans();
     }
     function onQuickSearch(v) {
       ui.quickSearch = v; setSearchInput("quickStudentSearch", v);
       populateQuickStudents();
     }
+    function populateQuickStudentPlans() {
+      const s = quickStudent();
+      const juzSel = document.getElementById("quickAddJuz");
+      if (!s || !s.plans.length) {
+        juzSel.innerHTML = `<option value="">لا توجد أجزاء</option>`;
+        populateQuickStudentRows();
+        return;
+      }
+      juzSel.innerHTML = s.plans.map((p, pi) => {
+        const rem = p.rows.filter(r => !r.grade).length;
+        return `<option value="${pi}">جزء ${esc(JUZ[p.juz - 1].name)} (${p.juz}) — متبقي ${rem}</option>`;
+      }).join("");
+
+      const cached = quickCache[s.id];
+      if (cached && s.plans[cached.pi]) {
+        juzSel.value = String(cached.pi);
+      } else {
+        const firstWithRem = s.plans.findIndex(p => p.rows.some(r => !r.grade));
+        juzSel.value = String(firstWithRem >= 0 ? firstWithRem : 0);
+      }
+      populateQuickStudentRows();
+    }
+    function onQuickJuzChange() {
+      const s = quickStudent();
+      const pi = Number(document.getElementById("quickAddJuz").value);
+      if (s && Number.isFinite(pi)) quickCache[s.id] = { pi, minRi: 0 };
+      populateQuickStudentRows();
+    }
     function populateQuickStudentRows() {
       const s = quickStudent();
       const sel = document.getElementById("quickAddRow");
-      if (!s) { sel.innerHTML = `<option value="">لا توجد مقاطع متبقية</option>`; return; }
-      const opts = [];
-      s.plans.forEach((p, pi) => p.rows.forEach((r, ri) => { if (!r.grade) opts.push(`<option value="${pi}:${ri}">${esc(r.label)}</option>`); }));
-      sel.innerHTML = opts.length ? opts.slice(0, 400).join("") : `<option value="">لا توجد مقاطع متبقية</option>`;
+      const juzVal = document.getElementById("quickAddJuz").value;
+      const pi = Number(juzVal);
+      const p = s && juzVal !== "" ? s.plans[pi] : null;
+      if (!p) { sel.innerHTML = `<option value="">لا توجد مقاطع متبقية</option>`; return; }
+
+      const pending = [];
+      p.rows.forEach((r, ri) => { if (!r.grade) pending.push({ ri, label: r.label }); });
+      if (!pending.length) {
+        sel.innerHTML = `<option value="">اكتمل هذا الجزء ✓</option>`;
+        return;
+      }
+
+      sel.innerHTML = pending.map(x => `<option value="${pi}:${x.ri}">${esc(x.label)}</option>`).join("");
+
+      // البدء من المقطع الذي يلي آخر مقطع تم تقييمه في نفس الجزء
+      const cached = quickCache[s.id];
+      const minRi = cached && cached.pi === pi ? cached.minRi : 0;
+      const next = pending.find(x => x.ri >= minRi) || pending[0];
+      sel.value = `${pi}:${next.ri}`;
     }
     function submitQuickLogEntry() {
       const s = quickStudent();
@@ -2353,11 +2424,13 @@
       r.note = document.getElementById("quickAddNote").value.trim();
       r.date = document.getElementById("quickLogDateFilter").value || todayStr();
       r.teacher = r.teacher || appState.settings.teacher;
+      // حفظ موقع المقطع التالي في الكاش المؤقت
+      quickCache[s.id] = { pi, minRi: ri + 1 };
       saveState();
       document.getElementById("quickAddMemErr").value = 0;
       document.getElementById("quickAddTajErr").value = 0;
       document.getElementById("quickAddNote").value = "";
-      populateQuickStudentRows(); renderQuickLog(); renderWorkspace();
+      populateQuickStudentPlans(); renderQuickLog(); renderWorkspace();
       showToast(`تم حفظ تسميع ${s.name}`);
     }
     function renderQuickLog() {
@@ -2369,13 +2442,16 @@
       entries.sort((a, b) => a.s.name.localeCompare(b.s.name, "ar") || (a.r.date || "").localeCompare(b.r.date || ""));
       const tick = c => c ? `<span class="text-emerald-700 font-extrabold text-base">✓</span>` : "";
       const tb = document.getElementById("quickLogTableBody"), mc = document.getElementById("mobileQuickLogCards");
+      const moreBox = document.getElementById("quickLogLoadMoreBox");
       if (!entries.length) {
         const msg = `لا توجد تسميعات مسجلة ${date ? "في هذا التاريخ" : ""}`;
         tb.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-slate-400">${msg}</td></tr>`;
         mc.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">${msg}</div>`;
+        moreBox.innerHTML = "";
         return;
       }
-      tb.innerHTML = entries.map(({ s, r }, k) => `<tr>
+      const shown = entries.slice(0, ui.quickLogLimit);
+      tb.innerHTML = shown.map(({ s, r }, k) => `<tr>
         <td class="py-1.5 px-2 text-center border-l border-slate-200 font-bold text-slate-500">${k + 1}</td>
         <td class="py-1.5 px-3 border-l border-slate-200 font-bold">${esc(s.name)}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.type === "حفظ")}</td>
@@ -2387,11 +2463,19 @@
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.grade === "جيد" || r.grade === "جيد جداً")}${r.grade === "جيد جداً" ? `<div class="text-[10px] text-sky-700">جداً</div>` : ""}</td>
         <td class="py-1.5 px-2 text-center border-l border-slate-200">${tick(r.grade === "إعادة")}</td>
         <td class="py-1.5 px-3">${esc(r.note)}</td></tr>`).join("");
-      mc.innerHTML = entries.map(({ s, r }) => `<div class="bg-white border border-slate-200 rounded-2xl p-3">
+      mc.innerHTML = shown.map(({ s, r }) => `<div class="bg-white border border-slate-200 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-1"><span class="font-bold text-slate-800">${esc(s.name)}</span><span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${gradeCls(r.grade)}">${esc(r.grade)}</span></div>
         <div class="text-sm text-slate-700">${esc(r.label)}</div>
         <div class="flex flex-wrap items-center gap-2 mt-2 text-xs"><span class="px-2 py-1 rounded-lg bg-slate-100 font-bold">${esc(r.type)}</span><span class="text-rose-700 font-bold">حفظ: ${Number(r.memErr) || 0}</span><span class="text-amber-700 font-bold">تجويد: ${Number(r.tajErr) || 0}</span>${date ? "" : `<span class="text-slate-400">${esc(r.date)}</span>`}</div>
         ${r.note ? `<div class="text-xs text-slate-500 mt-1.5">${esc(r.note)}</div>` : ""}</div>`).join("");
+      const left = entries.length - shown.length;
+      moreBox.innerHTML = left > 0
+        ? `<button onclick="loadMoreQuickLog()" class="mt-2 min-h-[42px] px-5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold shadow-sm">تحميل المزيد (متبقي ${left})</button>`
+        : "";
+    }
+    function loadMoreQuickLog() {
+      ui.quickLogLimit += PAGE_STEP;
+      renderQuickLog();
     }
 
     // =========================================================================
